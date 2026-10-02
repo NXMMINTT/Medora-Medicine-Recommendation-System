@@ -1,0 +1,64 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from medora.api import app
+from medora.knowledge import load_knowledge, load_training_frame
+from medora.symptom_parser import LocalMatcher
+
+client = TestClient(app)
+
+
+def test_knowledge_is_complete():
+    kb = load_knowledge()
+    assert len(kb.symptoms) == 131
+    assert len(kb.diseases) == 41
+    for d in kb.diseases.values():
+        assert d.th and d.description_th
+        assert d.precautions, d.id
+
+
+def test_training_data_is_deduplicated():
+    X, y = load_training_frame()
+    assert len(X) == 304
+    assert not X.assign(y=y).duplicated().any()
+
+
+def test_symptoms_endpoint():
+    res = client.get("/api/symptoms")
+    assert res.status_code == 200
+    assert {"id", "name", "severity"} <= res.json()[0].keys()
+
+
+def test_predict_returns_top3_with_explanations():
+    res = client.post("/api/predict", json={"symptoms": ["itching", "skin_rash", "nodal_skin_eruptions", "dischromic_patches"]})
+    body = res.json()
+    assert res.status_code == 200
+    assert body["predictions"][0]["id"] == "fungal_infection"
+    assert len(body["predictions"]) == 3
+    assert body["predictions"][0]["contributions"]
+    assert body["disclaimer"]["th"]
+
+
+def test_predict_flags_emergencies():
+    res = client.post("/api/predict", json={"symptoms": ["chest_pain", "breathlessness", "sweating", "vomiting"]})
+    body = res.json()
+    assert body["predictions"][0]["id"] == "heart_attack"
+    assert body["predictions"][0]["urgency"] == "emergency"
+    assert {f["symptom_id"] for f in body["red_flags"]} == {"chest_pain", "breathlessness"}
+
+
+@pytest.mark.parametrize("payload", [{"symptoms": []}, {"symptoms": ["not_a_symptom"]}])
+def test_predict_rejects_bad_input(payload):
+    assert client.post("/api/predict", json=payload).status_code == 422
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("ปวดหัว ตัวร้อนมาก คลื่นไส้", ["headache", "high_fever", "nausea"]),
+        ("ไอ มีเสมหะ ไม่มีไข้", ["cough", "phlegm"]),
+        ("itching and skin rash", ["itching", "skin_rash"]),
+    ],
+)
+def test_local_matcher(text, expected):
+    assert LocalMatcher(load_knowledge()).parse(text) == expected

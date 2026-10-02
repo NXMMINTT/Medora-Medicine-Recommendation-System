@@ -1,5 +1,1 @@
-pandas
-numpy
-flask
-seaborn
-scikit-learn
+-r backend/requirements.txt

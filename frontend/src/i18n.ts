@@ -1,0 +1,111 @@
+import type { Lang } from "./api";
+
+const strings = {
+  tagline: { th: "ตรวจเช็กอาการเบื้องต้นด้วย AI", en: "AI-assisted symptom checker" },
+  navCheck: { th: "ตรวจอาการ", en: "Check symptoms" },
+  navModel: { th: "เกี่ยวกับโมเดล", en: "About the model" },
+  heroTitle: { th: "วันนี้รู้สึกไม่สบายตรงไหน?", en: "How are you feeling today?" },
+  heroBody: {
+    th: "เล่าอาการเป็นภาษาพูดได้เลย หรือค้นหาแล้วเลือกจากรายการ ระบบจะบอกโรคที่เป็นไปได้ พร้อมเหตุผลและคำแนะนำในการดูแลตัวเอง",
+    en: "Describe how you feel in your own words, or search and pick from the list. You'll get likely conditions, why the model thinks so, and self-care advice.",
+  },
+  freeTextLabel: { th: "เล่าอาการของคุณ", en: "Describe your symptoms" },
+  freeTextPlaceholder: {
+    th: "เช่น ปวดหัว ตัวร้อน คลื่นไส้ มา 2 วัน",
+    en: "e.g. headache, fever and nausea for 2 days",
+  },
+  extract: { th: "ดึงอาการจากข้อความ", en: "Find symptoms in text" },
+  extracting: { th: "กำลังวิเคราะห์…", en: "Analysing…" },
+  noneFound: {
+    th: "ไม่พบอาการที่ตรงกับรายการ ลองใช้คำอื่น หรือค้นหาจากรายการด้านล่าง",
+    en: "No matching symptoms found. Try other words or search the list below.",
+  },
+  foundVia: { th: "พบ {n} อาการ", en: "Found {n} symptoms" },
+  viaClaude: { th: "(วิเคราะห์โดย Claude)", en: "(analysed by Claude)" },
+  searchLabel: { th: "ค้นหาอาการ", en: "Search symptoms" },
+  searchPlaceholder: { th: "พิมพ์ชื่ออาการ เช่น ไอ, คัน, ปวดข้อ", en: "Type a symptom, e.g. cough, itching" },
+  selected: { th: "อาการที่เลือก", en: "Selected symptoms" },
+  selectedEmpty: { th: "ยังไม่ได้เลือกอาการ", en: "No symptoms selected yet" },
+  clear: { th: "ล้างทั้งหมด", en: "Clear all" },
+  analyse: { th: "วิเคราะห์อาการ", en: "Analyse symptoms" },
+  analysing: { th: "กำลังวิเคราะห์…", en: "Analysing…" },
+  tipMore: {
+    th: "เลือกอย่างน้อย 3 อาการจะได้ผลที่แม่นยำขึ้น",
+    en: "Select at least 3 symptoms for a more reliable result",
+  },
+  resultsTitle: { th: "โรคที่เป็นไปได้", en: "Possible conditions" },
+  lowConfidence: {
+    th: "ข้อมูลยังไม่พอให้ระบบมั่นใจ ลองเพิ่มอาการอื่นที่มี หรือปรึกษาแพทย์",
+    en: "The model isn't confident with these symptoms. Add more symptoms or consult a doctor.",
+  },
+  scoreExplain: {
+    th: "เปอร์เซ็นต์คือสัดส่วนความเป็นไปได้เมื่อเทียบกันระหว่าง 3 อันดับแรก ไม่ใช่โอกาสที่จะเป็นโรคนั้นจริง",
+    en: "Percentages compare the top three against each other; they are not the chance that you have the condition.",
+  },
+  redFlagTitle: { th: "อาการที่ต้องระวัง", en: "Warning signs" },
+  emergencyTitle: { th: "อาจเป็นภาวะฉุกเฉิน", en: "This may be an emergency" },
+  emergencyBody: {
+    th: "หากมีอาการรุนแรง โทร 1669 (สายด่วนการแพทย์ฉุกเฉิน) หรือไปห้องฉุกเฉินที่ใกล้ที่สุดทันที",
+    en: "If symptoms are severe, call 1669 (Thailand emergency) or go to the nearest emergency room now.",
+  },
+  urgency_emergency: { th: "ฉุกเฉิน", en: "Emergency" },
+  urgency_urgent: { th: "ควรพบแพทย์เร็ว", en: "See a doctor soon" },
+  urgency_routine: { th: "ดูแลตัวเองได้ / พบแพทย์หากไม่ดีขึ้น", en: "Self-care / see a doctor if not improving" },
+  department: { th: "แผนกที่แนะนำ", en: "Suggested department" },
+  why: { th: "ทำไมระบบถึงคิดแบบนี้", en: "Why the model thinks so" },
+  whyHint: {
+    th: "แถบยาวแปลว่าอาการนั้นสนับสนุนโรคนี้มาก แถบสีเทาแปลว่าไม่ค่อยเกี่ยวข้อง",
+    en: "Longer bars mean the symptom points strongly to this condition; grey bars mean it doesn't.",
+  },
+  precautions: { th: "ข้อควรปฏิบัติ", en: "Precautions" },
+  diet: { th: "อาหารที่แนะนำ", en: "Diet" },
+  lifestyle: { th: "การใช้ชีวิต", en: "Lifestyle" },
+  disclaimerTitle: { th: "ข้อควรทราบ", en: "Important" },
+  startOver: { th: "เริ่มใหม่", en: "Start over" },
+  error: { th: "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง", en: "Something went wrong. Please try again." },
+  modelTitle: { th: "โมเดลทำงานอย่างไร", en: "How the model works" },
+  modelIntro: {
+    th: "Medora ใช้ Logistic Regression ที่เทรนจากชุดข้อมูลอาการ 41 โรค ทุกตัวเลขด้านล่างวัดด้วย 5-fold cross-validation หลังลบข้อมูลซ้ำแล้ว",
+    en: "Medora uses logistic regression trained on a 41-disease symptom dataset. All numbers below come from 5-fold cross-validation after removing duplicate rows.",
+  },
+  dataset: { th: "ชุดข้อมูล", en: "Dataset" },
+  rawRows: { th: "แถวในไฟล์ดิบ", en: "Raw rows" },
+  uniqueRows: { th: "แถวที่ไม่ซ้ำ", en: "Unique rows" },
+  symptomsCount: { th: "อาการ", en: "Symptoms" },
+  diseasesCount: { th: "โรค", en: "Diseases" },
+  comparison: { th: "เปรียบเทียบโมเดล", en: "Model comparison" },
+  model: { th: "โมเดล", en: "Model" },
+  fullCol: { th: "อาการครบ (Top-1)", en: "All symptoms (top-1)" },
+  partialCol: { th: "อาการครึ่งเดียว (Top-1)", en: "Half the symptoms (top-1)" },
+  partialTop3Col: { th: "อาการครึ่งเดียว (Top-3)", en: "Half the symptoms (top-3)" },
+  inUse: { th: "ใช้งานจริง", en: "in use" },
+  partialExplain: {
+    th: "\"อาการครึ่งเดียว\" คือการสุ่มซ่อนอาการไปครึ่งหนึ่งก่อนทดสอบ เพื่อจำลองผู้ใช้จริงที่มักบอกอาการไม่ครบ",
+    en: "\"Half the symptoms\" randomly hides half of each test case's symptoms, which is closer to how real users report them.",
+  },
+  limitations: { th: "ข้อจำกัด", en: "Limitations" },
+  limitationsBody: {
+    th: [
+      "ไฟล์ข้อมูลดิบมีแถวซ้ำประมาณ 16 เท่า ความแม่นยำ 100% ในเวอร์ชันเดิมจึงมาจากการทดสอบด้วยข้อมูลที่โมเดลเคยเห็นแล้ว",
+      "ชุดข้อมูลเป็นข้อมูลสังเคราะห์จาก Kaggle ไม่ใช่ข้อมูลผู้ป่วยจริง ผลลัพธ์กับคนจริงจึงอาจแม่นยำน้อยกว่าตัวเลขด้านบน",
+      "ระบบไม่แนะนำยา เพราะการใช้ยาควรอยู่ภายใต้คำแนะนำของแพทย์หรือเภสัชกร",
+    ],
+    en: [
+      "The raw file repeats each row about 16 times, so the original 100% accuracy came from testing on rows the model had already seen.",
+      "The dataset is synthetic (Kaggle), not real patient records, so real-world accuracy will be lower than the numbers above.",
+      "Medora deliberately does not recommend medication; that should come from a doctor or pharmacist.",
+    ],
+  },
+} as const;
+
+type Key = keyof typeof strings;
+
+export function t(lang: Lang, key: Key, vars?: Record<string, string | number>): string {
+  let s = strings[key][lang] as string;
+  for (const [k, v] of Object.entries(vars ?? {})) s = s.replace(`{${k}}`, String(v));
+  return s;
+}
+
+export function tList(lang: Lang, key: "limitationsBody"): readonly string[] {
+  return strings[key][lang];
+}

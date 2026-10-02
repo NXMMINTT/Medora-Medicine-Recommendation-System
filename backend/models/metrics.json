@@ -1,0 +1,42 @@
+{
+  "trained_at": "2026-10-02T16:37:07+00:00",
+  "sklearn_version": "1.9.1",
+  "production_model": "logistic_regression",
+  "dataset": {
+    "raw_rows": 4920,
+    "unique_rows": 304,
+    "symptoms": 131,
+    "diseases": 41
+  },
+  "cv": "Stratified 5-fold on de-duplicated rows",
+  "results": {
+    "logistic_regression": {
+      "full_top1": 1.0,
+      "full_top3": 1.0,
+      "partial_top1": 0.9275,
+      "partial_top3": 0.9902
+    },
+    "linear_svc": {
+      "full_top1": 0.8257,
+      "full_top3": 0.9869,
+      "partial_top1": 0.8288,
+      "partial_top3": 0.9835
+    },
+    "bernoulli_nb": {
+      "full_top1": 0.9769,
+      "full_top3": 1.0,
+      "partial_top1": 0.7925,
+      "partial_top3": 0.9571
+    },
+    "random_forest": {
+      "full_top1": 1.0,
+      "full_top3": 1.0,
+      "partial_top1": 0.8716,
+      "partial_top3": 0.9769
+    }
+  },
+  "notes": [
+    "The raw Training.csv repeats each row ~16 times; the original 100% accuracy came from duplicates leaking into the test split.",
+    "Rows are synthetic subsets of a fixed symptom list per disease, so even de-duplicated scores are optimistic for real patients."
+  ]
+}
