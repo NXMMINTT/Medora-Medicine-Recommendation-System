@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { api, type Lang, type Symptom } from "../api";
 import { t } from "../i18n";
+import Icon from "./Icon";
 
 interface Props {
   lang: Lang;
@@ -55,38 +56,41 @@ export default function SymptomInput({ lang, symptoms, selected, onChange, onAna
   }
 
   return (
-    <section className="grid gap-6 lg:grid-cols-5">
-      <div className="space-y-6 lg:col-span-3">
+    <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="space-y-6">
         <div>
-          <label htmlFor="free-text" className="text-sm font-semibold text-white">
+          <label htmlFor="free-text" className="flex items-center gap-2 text-sm font-semibold text-navy-900">
+            <Icon name="message" className="h-4 w-4 text-sky-brand" />
             {t(lang, "freeTextLabel")}
           </label>
-          <textarea
-            id="free-text"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) extract();
-            }}
-            rows={3}
-            placeholder={t(lang, "freeTextPlaceholder")}
-            className="mt-2 w-full resize-none rounded-md bg-white p-3 text-base text-ink outline-none focus:ring-4 focus:ring-sky-brand/40"
-          />
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          <div className="relative mt-2">
+            <textarea
+              id="free-text"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) extract();
+              }}
+              rows={3}
+              placeholder={t(lang, "freeTextPlaceholder")}
+              className="field resize-none pb-14"
+            />
             <button
               onClick={extract}
               disabled={parsing || !text.trim()}
-              className="rounded-md border-2 border-white/60 bg-navy-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white hover:text-navy-900 disabled:opacity-40"
+              className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-navy-700 disabled:bg-slate-300"
             >
+              <Icon name="sparkles" className="h-4 w-4" />
               {parsing ? t(lang, "extracting") : t(lang, "extract")}
             </button>
-            {parseNote && <span className="text-sm text-white/75">{parseNote}</span>}
           </div>
+          {parseNote && <p className="mt-2 text-sm text-ink-light">{parseNote}</p>}
         </div>
 
         <div className="relative">
-          <label htmlFor="search" className="text-sm font-semibold text-white">
-            {t(lang, "searchLabel")}
+          <label htmlFor="search" className="flex items-center gap-2 text-sm font-semibold text-navy-900">
+            <Icon name="search" className="h-4 w-4 text-sky-brand" />
+            {t(lang, "orSearch")}
           </label>
           <input
             id="search"
@@ -100,10 +104,10 @@ export default function SymptomInput({ lang, symptoms, selected, onChange, onAna
             }}
             placeholder={t(lang, "searchPlaceholder")}
             autoComplete="off"
-            className="mt-2 w-full rounded-md bg-white p-3 text-base text-ink outline-none focus:ring-4 focus:ring-sky-brand/40"
+            className="field mt-2"
           />
           {matches.length > 0 && (
-            <ul className="absolute right-0 left-0 z-10 mt-1 overflow-hidden rounded-md bg-white text-ink shadow-xl">
+            <ul className="absolute right-0 left-0 z-20 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
               {matches.map((s) => (
                 <li key={s.id}>
                   <button
@@ -111,9 +115,9 @@ export default function SymptomInput({ lang, symptoms, selected, onChange, onAna
                       add([s.id]);
                       setQuery("");
                     }}
-                    className="flex w-full items-baseline justify-between gap-3 px-4 py-2.5 text-left hover:bg-sky-50"
+                    className="flex w-full items-baseline justify-between gap-3 px-4 py-2.5 text-left hover:bg-sky-soft"
                   >
-                    <span className="font-medium">{s.name[lang]}</span>
+                    <span className="font-medium text-ink">{s.name[lang]}</span>
                     <span className="truncate text-xs text-slate-400">{s.name[lang === "th" ? "en" : "th"]}</span>
                   </button>
                 </li>
@@ -123,31 +127,32 @@ export default function SymptomInput({ lang, symptoms, selected, onChange, onAna
         </div>
       </div>
 
-      <aside className="rounded-lg border border-white/15 bg-white/5 p-5 lg:col-span-2">
+      <aside className="flex flex-col rounded-2xl bg-sky-soft p-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-white">
-            {t(lang, "selected")} <span className="text-white/60">({selected.length})</span>
-          </h2>
+          <h3 className="text-sm font-semibold text-navy-900">
+            {t(lang, "selected")}
+            <span className="ml-2 rounded-full bg-white px-2 py-0.5 text-xs text-sky-brand">{selected.length}</span>
+          </h3>
           {selected.length > 0 && (
-            <button onClick={() => onChange([])} className="text-xs text-white/60 hover:text-red-300">
+            <button onClick={() => onChange([])} className="text-xs font-medium text-ink-light hover:text-red-600">
               {t(lang, "clear")}
             </button>
           )}
         </div>
-        <div className="mt-3 flex min-h-16 flex-wrap content-start gap-2">
-          {selected.length === 0 && <p className="text-sm text-white/50">{t(lang, "selectedEmpty")}</p>}
+        <div className="mt-4 flex min-h-20 flex-1 flex-wrap content-start gap-2">
+          {selected.length === 0 && <p className="text-sm text-ink-light/70">{t(lang, "selectedEmpty")}</p>}
           {selected.map((id) => (
             <span
               key={id}
-              className="inline-flex items-center gap-1 rounded-full bg-white py-1 pr-1 pl-3 text-sm font-medium text-navy-900"
+              className="inline-flex items-center gap-1 rounded-full bg-white py-1.5 pr-1.5 pl-3.5 text-sm font-medium text-navy-900 shadow-sm ring-1 ring-sky-brand/20"
             >
               {byId[id]?.name[lang] ?? id}
               <button
                 onClick={() => onChange(selected.filter((s) => s !== id))}
                 aria-label={`remove ${id}`}
-                className="grid h-5 w-5 place-items-center rounded-full text-navy-700 hover:bg-navy-900/10"
+                className="grid h-5 w-5 place-items-center rounded-full text-slate-400 hover:bg-red-50 hover:text-red-600"
               >
-                ×
+                <Icon name="x" className="h-3 w-3" />
               </button>
             </span>
           ))}
@@ -155,14 +160,15 @@ export default function SymptomInput({ lang, symptoms, selected, onChange, onAna
         <button
           onClick={onAnalyse}
           disabled={selected.length === 0 || loading}
-          className="mt-5 w-full rounded-md border-[3px] border-white/60 bg-navy-700 py-3.5 text-lg font-semibold text-white transition hover:bg-white hover:text-navy-900 disabled:opacity-40"
+          className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 py-3.5 font-semibold text-white shadow-lg shadow-navy-900/20 transition hover:bg-navy-700 disabled:bg-slate-300 disabled:shadow-none"
         >
           {loading ? t(lang, "analysing") : t(lang, "analyse")}
+          {!loading && <Icon name="arrow" className="h-4 w-4" />}
         </button>
         {selected.length > 0 && selected.length < 3 && (
-          <p className="mt-2 text-center text-xs text-white/60">{t(lang, "tipMore")}</p>
+          <p className="mt-2 text-center text-xs text-ink-light">{t(lang, "tipMore")}</p>
         )}
       </aside>
-    </section>
+    </div>
   );
 }

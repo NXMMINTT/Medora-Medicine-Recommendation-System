@@ -6,6 +6,7 @@ import Results from "./components/Results";
 import ModelPage from "./components/ModelPage";
 import CommonConditions from "./components/CommonConditions";
 import Footer from "./components/Footer";
+import Icon from "./components/Icon";
 
 type Page = "check" | "model";
 
@@ -27,7 +28,7 @@ export default function App() {
   const [result, setResult] = useState<PredictResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
-  const formRef = useRef<HTMLElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -68,35 +69,50 @@ export default function App() {
   }
 
   const byId = Object.fromEntries(symptoms.map((s) => [s.id, s]));
-  const navLink = (p: Page, label: string) => (
-    <button
-      onClick={() => goTo(p)}
-      className={`font-medium whitespace-nowrap transition ${page === p ? "text-white" : "text-white/70 hover:text-white"}`}
-    >
-      {label}
-    </button>
-  );
+  const isHome = page === "check";
 
   return (
     <div className="min-h-screen">
-      <header
-        className={`bg-navy-900 bg-cover bg-center bg-no-repeat ${page === "check" ? "min-h-[75vh]" : ""}`}
-        style={page === "check" ? { backgroundImage: "url(/header-bg.jpg)" } : undefined}
-      >
-        <nav className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-5 md:py-8">
-          <button onClick={() => goTo("check")} aria-label="Medora" className="shrink-0">
-            <img src="/logo.png" alt="Medora" className="h-14 w-14 rounded-xl bg-white object-contain md:h-[72px] md:w-[72px]" />
+      <header className="relative overflow-hidden bg-navy-900">
+        {isHome && (
+          <>
+            <div
+              className="absolute inset-0 bg-cover bg-right bg-no-repeat"
+              style={{ backgroundImage: "url(/header-bg.jpg)" }}
+              aria-hidden="true"
+            />
+            {/* Fade the photo into navy on the left so the headline stays readable */}
+            <div
+              className="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-900/90 to-navy-900/10"
+              aria-hidden="true"
+            />
+          </>
+        )}
+
+        <nav className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5">
+          <button onClick={() => goTo("check")} className="flex items-center gap-3">
+            <img src="/logo.png" alt="" className="h-11 w-11 rounded-xl bg-white object-contain p-0.5" />
+            <span className="font-serif text-xl font-bold text-white">Medora</span>
           </button>
-          <div className="flex items-center gap-5 text-sm md:gap-12 md:text-base">
-            {navLink("check", t(lang, "navCheck"))}
-            {navLink("model", t(lang, "navModel"))}
-            <div className="flex overflow-hidden rounded border border-white/40 text-xs font-semibold">
+          <div className="flex items-center gap-1 text-sm sm:gap-2">
+            {(["check", "model"] as const).map((p) => (
+              <button
+                key={p}
+                onClick={() => goTo(p)}
+                className={`hidden rounded-full px-4 py-2 font-medium transition sm:block ${
+                  page === p ? "bg-white/15 text-white" : "text-white/70 hover:text-white"
+                }`}
+              >
+                {t(lang, p === "check" ? "navCheck" : "navModel")}
+              </button>
+            ))}
+            <div className="ml-1 flex rounded-full bg-white/10 p-1 text-xs font-semibold">
               {(["th", "en"] as const).map((l) => (
                 <button
                   key={l}
                   onClick={() => setLang(l)}
                   aria-pressed={lang === l}
-                  className={`px-2 py-1 ${lang === l ? "bg-white text-navy-900" : "text-white/80 hover:text-white"}`}
+                  className={`rounded-full px-3 py-1 transition ${lang === l ? "bg-white text-navy-900" : "text-white/75 hover:text-white"}`}
                 >
                   {l.toUpperCase()}
                 </button>
@@ -105,41 +121,59 @@ export default function App() {
           </div>
         </nav>
 
-        {page === "check" && (
-          <div className="mx-auto max-w-[1200px] px-4 pt-12 pb-20 text-center md:pt-16 md:text-left">
-            <h1 className="mx-auto max-w-[600px] font-serif text-5xl leading-tight font-semibold text-white md:mx-0 md:text-7xl">
-              {t(lang, "heroTitle")}
-            </h1>
-            <p className="mx-auto mt-8 max-w-[420px] leading-7 text-white md:mx-0">{t(lang, "heroBody")}</p>
-            <div className="mt-8 flex justify-center gap-4 md:justify-start">
+        {isHome && (
+          <div className="relative z-10 mx-auto max-w-6xl px-4 pt-10 pb-40 sm:pt-16 sm:pb-48">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-sky-100 ring-1 ring-white/15">
+              <Icon name="sparkles" className="h-3.5 w-3.5 text-sky-brand" />
+              {t(lang, "tagline")}
+            </span>
+            <h1 className="mt-6 font-serif text-4xl font-bold whitespace-pre-line text-white sm:text-6xl">{t(lang, "heroTitle")}</h1>
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-white/80 sm:text-lg">{t(lang, "heroBody")}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
               <button
-                onClick={() => formRef.current?.scrollIntoView({ behavior: "smooth" })}
-                className="min-w-[150px] border-2 border-navy-900 bg-navy-900 px-6 py-3 font-medium text-white transition hover:border-white hover:bg-white hover:text-navy-900"
+                onClick={() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                className="inline-flex items-center gap-2 rounded-full bg-sky-brand px-6 py-3 font-semibold text-white shadow-lg shadow-sky-brand/30 transition hover:bg-sky-500"
               >
                 {t(lang, "getStarted")}
+                <Icon name="arrow" className="h-4 w-4" />
               </button>
               <button
                 onClick={() => goTo("model")}
-                className="min-w-[150px] border-2 border-white px-6 py-3 font-medium text-white transition hover:bg-white hover:text-navy-900"
+                className="rounded-full px-6 py-3 font-semibold text-white ring-1 ring-white/40 transition hover:bg-white/10"
               >
                 {t(lang, "learnMore")}
               </button>
             </div>
+            <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-4 text-white">
+              {(
+                [
+                  ["41", "statDiseases"],
+                  ["131", "statSymptoms"],
+                  ["2", "statLanguages"],
+                ] as const
+              ).map(([n, key]) => (
+                <div key={key} className="flex items-baseline gap-2">
+                  <dt className="font-serif text-3xl font-bold">{n}</dt>
+                  <dd className="text-sm text-white/70">{t(lang, key)}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         )}
       </header>
 
       {page === "model" ? (
-        <main className="mx-auto max-w-[1200px] px-4 pb-20">
+        <main className="mx-auto max-w-6xl px-4 pb-20">
           <ModelPage lang={lang} />
         </main>
       ) : (
         <main>
-          <CommonConditions lang={lang} />
-
-          <section ref={formRef} className="scroll-mt-4 px-4 py-16">
-            <h2 className="text-center font-serif text-3xl font-bold text-navy-900 md:text-4xl">{t(lang, "formTitle")}</h2>
-            <div className="mx-auto mt-8 max-w-[1100px] rounded-xl bg-navy-900 p-5 text-white md:p-12">
+          <div ref={formRef} className="relative z-10 mx-auto -mt-28 max-w-6xl scroll-mt-6 px-4">
+            <section className="card p-5 sm:p-8">
+              <div className="mb-6">
+                <h2 className="font-serif text-2xl font-bold text-navy-900 sm:text-3xl">{t(lang, "formTitle")}</h2>
+                <p className="mt-1 text-ink-light">{t(lang, "formSubtitle")}</p>
+              </div>
               <SymptomInput
                 lang={lang}
                 symptoms={symptoms}
@@ -152,16 +186,18 @@ export default function App() {
                 loading={loading}
               />
               {error && (
-                <p role="alert" className="mt-4 rounded-lg bg-red-500/20 p-4 text-sm text-red-100 ring-1 ring-red-300/40">
+                <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-700 ring-1 ring-red-200">
                   {t(lang, "error")}
                 </p>
               )}
-            </div>
+            </section>
+          </div>
 
-            <div ref={resultsRef} className="mx-auto max-w-[1100px] scroll-mt-4">
-              {result && <Results lang={lang} result={result} symptomsById={byId} onReset={reset} />}
-            </div>
-          </section>
+          <div ref={resultsRef} className="mx-auto max-w-6xl scroll-mt-6 px-4">
+            {result && <Results lang={lang} result={result} symptomsById={byId} onReset={reset} />}
+          </div>
+
+          <CommonConditions lang={lang} />
         </main>
       )}
 

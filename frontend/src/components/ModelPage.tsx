@@ -22,8 +22,9 @@ export default function ModelPage({ lang }: { lang: Lang }) {
   return (
     <section className="space-y-6 pt-12">
       <div>
-        <h1 className="font-serif text-4xl font-bold text-navy-900">{t(lang, "modelTitle")}</h1>
-        <p className="mt-3 max-w-2xl text-slate-600">{t(lang, "modelIntro")}</p>
+        <p className="eyebrow">Medora AI</p>
+        <h1 className="mt-2 font-serif text-4xl font-bold text-navy-900">{t(lang, "modelTitle")}</h1>
+        <p className="mt-3 max-w-2xl text-ink-light">{t(lang, "modelIntro")}</p>
       </div>
 
       {error && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{t(lang, "error")}</p>}
@@ -39,15 +40,15 @@ export default function ModelPage({ lang }: { lang: Lang }) {
                 ["diseasesCount", info.dataset.diseases],
               ] as const
             ).map(([key, value]) => (
-              <div key={key} className="rounded-[10px] bg-navy-900 p-4 text-white">
-                <div className="text-xs text-white/70">{t(lang, key)}</div>
-                <div className="mt-1 text-2xl font-bold tabular-nums">{value.toLocaleString()}</div>
+              <div key={key} className="card p-5">
+                <div className="text-xs font-medium text-ink-light">{t(lang, key)}</div>
+                <div className="mt-1 font-serif text-3xl font-bold tabular-nums text-navy-900">{value.toLocaleString()}</div>
               </div>
             ))}
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <h2 className="bg-navy-900 px-5 py-3 font-semibold text-white">{t(lang, "comparison")}</h2>
+          <div className="card overflow-hidden">
+            <h2 className="px-5 pt-5 pb-3 font-serif text-xl font-bold text-navy-900">{t(lang, "comparison")}</h2>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[32rem] text-sm">
                 <thead className="bg-slate-50 text-left text-xs text-slate-500">
@@ -62,7 +63,7 @@ export default function ModelPage({ lang }: { lang: Lang }) {
                   {Object.entries(info.results).map(([name, r]) => {
                     const inUse = name === info.production_model;
                     return (
-                      <tr key={name} className={`border-t border-slate-100 ${inUse ? "bg-sky-50" : ""}`}>
+                      <tr key={name} className={`border-t border-slate-100 ${inUse ? "bg-sky-soft" : ""}`}>
                         <td className="px-5 py-2.5 font-medium">
                           {MODEL_NAMES[name] ?? name}
                           {inUse && (
@@ -83,7 +84,7 @@ export default function ModelPage({ lang }: { lang: Lang }) {
             <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">{t(lang, "partialExplain")}</p>
           </div>
 
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div className="rounded-2xl bg-amber-50 p-6 ring-1 ring-amber-200">
             <h2 className="font-semibold text-amber-900">{t(lang, "limitations")}</h2>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-amber-900">
               {tList(lang, "limitationsBody").map((s) => (

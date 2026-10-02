@@ -1,27 +1,39 @@
 @import "tailwindcss";
 
-/* Colours and fonts carried over from the original Medora design (static/style.css). */
+/* Brand colours from the original Medora design (navy #0A1F44 + logo blue). */
 @theme {
   --font-sans: "Poppins", "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Noto Serif", "Noto Serif Thai", ui-serif, Georgia, serif;
   --color-navy-950: #061430;
   --color-navy-900: #0a1f44;
-  --color-navy-800: #0a234e;
-  --color-navy-700: #10336e;
+  --color-navy-800: #0f2a5a;
+  --color-navy-700: #163a75;
   --color-sky-brand: #2f95d0;
-  --color-ink: #1c1917;
-  --color-ink-light: #57534e;
+  --color-sky-soft: #e8f4fb;
+  --color-surface: #f4f7fb;
+  --color-ink: #13203a;
+  --color-ink-light: #5b6b82;
 }
 
 body {
-  @apply bg-white font-sans text-ink antialiased;
+  @apply bg-surface font-sans text-ink antialiased;
 }
 
-/* White underline under box titles, as in the original result boxes. */
-.box-title {
-  @apply relative inline-block font-semibold;
+/* Thai glyphs have tall marks above and below the line; give headings room. */
+:lang(th) h1,
+:lang(th) h2,
+:lang(th) h3 {
+  line-height: 1.35;
 }
-.box-title::after {
-  content: "";
-  @apply mt-1.5 block h-0.5 w-1/2 bg-current;
+
+.card {
+  @apply rounded-2xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(10,31,68,0.04),0_8px_24px_-12px_rgba(10,31,68,0.12)];
+}
+
+.field {
+  @apply w-full rounded-xl border border-slate-200 bg-surface px-4 py-3 text-base text-ink transition outline-none placeholder:text-slate-400 focus:border-sky-brand focus:bg-white focus:ring-4 focus:ring-sky-brand/15;
+}
+
+.eyebrow {
+  @apply text-xs font-semibold tracking-[0.18em] text-sky-brand uppercase;
 }

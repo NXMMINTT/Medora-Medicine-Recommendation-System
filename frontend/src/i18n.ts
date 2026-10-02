@@ -4,7 +4,7 @@ const strings = {
   tagline: { th: "ตรวจเช็กอาการเบื้องต้นด้วย AI", en: "AI-assisted symptom checker" },
   navCheck: { th: "ตรวจอาการ", en: "Check symptoms" },
   navModel: { th: "เกี่ยวกับโมเดล", en: "About the model" },
-  heroTitle: { th: "สุขภาพดี ดูแลอย่างมั่นใจ", en: "Healthy Life, Trusted Care" },
+  heroTitle: { th: "สุขภาพดี\nดูแลอย่างมั่นใจ", en: "Healthy Life,\nTrusted Care" },
   heroBody: {
     th: "เล่าอาการเป็นภาษาพูดได้เลย Medora จะบอกโรคที่เป็นไปได้ พร้อมเหตุผล ระดับความเร่งด่วน และคำแนะนำในการดูแลตัวเอง",
     en: "Describe how you feel in your own words. Medora shows likely conditions, why, how urgent they are, and how to look after yourself.",
@@ -12,9 +12,21 @@ const strings = {
   getStarted: { th: "เริ่มตรวจอาการ", en: "Get Started" },
   learnMore: { th: "เกี่ยวกับโมเดล", en: "Learn More" },
   commonTitle: { th: "โรคที่พบบ่อย", en: "Common Conditions" },
-  commonHint: { th: "กดที่การ์ดเพื่อดูรายละเอียด", en: "Tap a card to see details" },
-  close: { th: "ปิด", en: "Close" },
-  formTitle: { th: "ศูนย์ตรวจเช็กอาการ", en: "Health Care Center" },
+    close: { th: "ปิด", en: "Close" },
+  formTitle: { th: "ตรวจเช็กอาการ", en: "Check your symptoms" },
+  formSubtitle: {
+    th: "พิมพ์เล่าอาการ หรือค้นหาแล้วเลือกจากรายการ เลือกได้หลายอาการ",
+    en: "Describe how you feel, or search and pick from the list. Add as many as you have.",
+  },
+  orSearch: { th: "หรือค้นหาจากรายการ", en: "Or search the list" },
+  statDiseases: { th: "โรค", en: "conditions" },
+  statSymptoms: { th: "อาการ", en: "symptoms" },
+  statLanguages: { th: "ภาษา ไทย / อังกฤษ", en: "languages, Thai / English" },
+  commonSubtitle: {
+    th: "ข้อมูลเบื้องต้น ข้อควรปฏิบัติ และแผนกที่ควรไปพบแพทย์",
+    en: "Quick facts, precautions and which department to visit",
+  },
+  viewDetails: { th: "ดูรายละเอียด", en: "View details" },
   freeTextLabel: { th: "เล่าอาการของคุณ", en: "Describe your symptoms" },
   freeTextPlaceholder: {
     th: "เช่น ปวดหัว ตัวร้อน คลื่นไส้ มา 2 วัน",
