@@ -30,6 +30,8 @@ def get_parser() -> SymptomParser:
 
 class PredictRequest(BaseModel):
     symptoms: list[str] = Field(min_length=1, max_length=40)
+    # Symptoms the user said they do NOT have; never asked about again.
+    denied: list[str] = Field(default_factory=list, max_length=131)
 
 
 class ParseRequest(BaseModel):
@@ -84,11 +86,13 @@ def parse(req: ParseRequest):
 @app.post("/api/predict")
 def predict(req: PredictRequest):
     kb = load_knowledge()
-    unknown = [s for s in req.symptoms if s not in kb.symptoms]
+    unknown = [s for s in req.symptoms + req.denied if s not in kb.symptoms]
     if unknown:
         raise HTTPException(422, f"Unknown symptom ids: {unknown}")
 
-    predictions = load_predictor().predict(req.symptoms, top_k=3)
+    predictor = load_predictor()
+    predictions = predictor.predict(req.symptoms, top_k=3)
+    follow_up = predictor.follow_up(req.symptoms, req.denied, [p.disease_id for p in predictions])
     top_total = sum(p.probability for p in predictions)
     return {
         "predictions": [
@@ -101,6 +105,7 @@ def predict(req: PredictRequest):
             for p in predictions
         ],
         "low_confidence": is_low_confidence(predictions),
+        "follow_up": [{"symptom_id": q.symptom_id, "disease_id": q.disease_id} for q in follow_up],
         "red_flags": red_flags(req.symptoms),
         "disclaimer": DISCLAIMER,
     }

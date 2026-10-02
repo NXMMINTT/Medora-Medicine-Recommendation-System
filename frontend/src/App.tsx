@@ -25,6 +25,7 @@ export default function App() {
   const [page, setPage] = useState<Page>("check");
   const [symptoms, setSymptoms] = useState<Symptom[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
+  const [denied, setDenied] = useState<string[]>([]);
   const [result, setResult] = useState<PredictResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -44,12 +45,12 @@ export default function App() {
     }
   }, [lang]);
 
-  async function analyse() {
+  async function analyse(symptomIds = selected, deniedIds = denied, scroll = true) {
     setLoading(true);
     setError(false);
     try {
-      setResult(await api.predict(selected));
-      requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      setResult(await api.predict(symptomIds, deniedIds));
+      if (scroll) requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch {
       setError(true);
     } finally {
@@ -57,8 +58,18 @@ export default function App() {
     }
   }
 
+  // Answering a follow-up question re-runs the prediction in place without scrolling away.
+  function answer(symptomId: string, has: boolean) {
+    const nextSelected = has ? [...selected, symptomId] : selected;
+    const nextDenied = has ? denied : [...denied, symptomId];
+    setSelected(nextSelected);
+    setDenied(nextDenied);
+    analyse(nextSelected, nextDenied, false);
+  }
+
   function reset() {
     setSelected([]);
+    setDenied([]);
     setResult(null);
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -73,7 +84,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="relative overflow-hidden bg-navy-900">
+      <header className="relative overflow-hidden bg-navy-900 print:hidden">
         {isHome && (
           <>
             <div
@@ -168,7 +179,7 @@ export default function App() {
         </main>
       ) : (
         <main>
-          <div ref={formRef} className="relative z-10 mx-auto -mt-28 max-w-6xl scroll-mt-6 px-4">
+          <div ref={formRef} className="relative z-10 mx-auto -mt-28 max-w-6xl scroll-mt-6 px-4 print:hidden">
             <section className="card p-5 sm:p-8">
               <div className="mb-6">
                 <h2 className="font-serif text-2xl font-bold text-navy-900 sm:text-3xl">{t(lang, "formTitle")}</h2>
@@ -182,7 +193,7 @@ export default function App() {
                   setSelected(ids);
                   setResult(null);
                 }}
-                onAnalyse={analyse}
+                onAnalyse={() => analyse()}
                 loading={loading}
               />
               {error && (
@@ -194,14 +205,29 @@ export default function App() {
           </div>
 
           <div ref={resultsRef} className="mx-auto max-w-6xl scroll-mt-6 px-4">
-            {result && <Results lang={lang} result={result} symptomsById={byId} onReset={reset} />}
+            {result && (
+              <Results
+                lang={lang}
+                result={result}
+                symptomsById={byId}
+                selected={selected}
+                denied={denied}
+                updating={loading}
+                onAnswer={answer}
+                onReset={reset}
+              />
+            )}
           </div>
 
-          <CommonConditions lang={lang} />
+          <div className="print:hidden">
+            <CommonConditions lang={lang} />
+          </div>
         </main>
       )}
 
-      <Footer lang={lang} onNavigate={goTo} />
+      <div className="print:hidden">
+        <Footer lang={lang} onNavigate={goTo} />
+      </div>
     </div>
   );
 }

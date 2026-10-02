@@ -7,6 +7,7 @@ import joblib
 import numpy as np
 import sklearn
 
+from .knowledge import load_training_frame
 from .train import MODEL_PATH, fit_production_model
 
 # With 41 classes and few training rows, raw probabilities are spread thin (a textbook dengue case
@@ -27,6 +28,12 @@ class Contribution:
 
 
 @dataclass(frozen=True)
+class FollowUp:
+    symptom_id: str
+    disease_id: str
+
+
+@dataclass(frozen=True)
 class Prediction:
     disease_id: str
     probability: float
@@ -38,6 +45,12 @@ class Predictor:
         self.model = model
         self.features = features
         self.index = {f: i for i, f in enumerate(features)}
+        # Which symptoms ever appear with each disease in the training data. Follow-up questions
+        # are only drawn from these, so we never ask about a symptom unrelated to a candidate.
+        X, y = load_training_frame()
+        self.disease_symptoms = {
+            str(d): {s for s in X.columns if X.loc[y == d, s].any()} for d in self.model.classes_
+        }
 
     def vectorize(self, symptom_ids: list[str]) -> np.ndarray:
         x = np.zeros(len(self.features))
@@ -63,6 +76,32 @@ class Predictor:
             )
             results.append(Prediction(str(self.model.classes_[ci]), round(float(proba[ci]), 4), tuple(contribs)))
         return results
+
+    def follow_up(self, symptom_ids: list[str], exclude: list[str], candidates: list[str], limit: int = 3) -> list[FollowUp]:
+        """Pick yes/no questions that best separate the candidate diseases.
+
+        For each candidate disease we ask about the not-yet-reported symptom that is most specific
+        to it: high coefficient for that disease, low for the other candidates. A "yes" then
+        pushes that disease clearly ahead; a "no" rules the question out.
+        """
+        skip = set(symptom_ids) | set(exclude)
+        class_index = {str(c): i for i, c in enumerate(self.model.classes_)}
+        rows = [class_index[d] for d in candidates]
+        questions: list[FollowUp] = []
+        for disease in candidates:
+            others = [r for r in rows if r != class_index[disease]]
+            best, best_score = None, 0.0
+            for sid in self.disease_symptoms[disease] - skip - {q.symptom_id for q in questions}:
+                i = self.index[sid]
+                own = self.model.coef_[class_index[disease], i]
+                rival = max((self.model.coef_[r, i] for r in others), default=0.0)
+                if own - rival > best_score:
+                    best, best_score = sid, own - rival
+            if best:
+                questions.append(FollowUp(best, disease))
+            if len(questions) == limit:
+                break
+        return questions
 
 
 @lru_cache(maxsize=1)

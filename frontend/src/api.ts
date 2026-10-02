@@ -28,6 +28,7 @@ export interface Prediction extends DiseaseInfo {
 export interface PredictResponse {
   predictions: Prediction[];
   low_confidence: boolean;
+  follow_up: { symptom_id: string; disease_id: string }[];
   red_flags: ({ symptom_id: string } & Localized)[];
   disclaimer: Localized;
 }
@@ -57,8 +58,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ text }),
     }),
-  predict: (symptoms: string[]) =>
-    request<PredictResponse>("/api/predict", { method: "POST", body: JSON.stringify({ symptoms }) }),
+  predict: (symptoms: string[], denied: string[] = []) =>
+    request<PredictResponse>("/api/predict", { method: "POST", body: JSON.stringify({ symptoms, denied }) }),
   disease: (id: string) => request<DiseaseInfo>(`/api/diseases/${id}`),
   model: () => request<ModelInfo>("/api/model"),
 };

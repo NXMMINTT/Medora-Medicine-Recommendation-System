@@ -62,3 +62,28 @@ def test_predict_rejects_bad_input(payload):
 )
 def test_local_matcher(text, expected):
     assert LocalMatcher(load_knowledge()).parse(text) == expected
+
+
+def test_predict_returns_follow_up_questions():
+    symptoms = ["headache", "nausea"]
+    body = client.post("/api/predict", json={"symptoms": symptoms}).json()
+    questions = body["follow_up"]
+    top_ids = {p["id"] for p in body["predictions"]}
+    assert 1 <= len(questions) <= 3
+    assert {q["disease_id"] for q in questions} <= top_ids
+    assert not {q["symptom_id"] for q in questions} & set(symptoms)
+
+
+def test_follow_up_skips_denied_symptoms():
+    first = client.post("/api/predict", json={"symptoms": ["headache", "nausea"]}).json()["follow_up"]
+    denied = [q["symptom_id"] for q in first]
+    again = client.post("/api/predict", json={"symptoms": ["headache", "nausea"], "denied": denied}).json()["follow_up"]
+    assert not {q["symptom_id"] for q in again} & set(denied)
+
+
+def test_answering_follow_up_yes_sharpens_prediction():
+    base = client.post("/api/predict", json={"symptoms": ["headache", "nausea"]}).json()
+    question = base["follow_up"][0]
+    after = client.post("/api/predict", json={"symptoms": ["headache", "nausea", question["symptom_id"]]}).json()
+    assert after["predictions"][0]["id"] == question["disease_id"]
+    assert after["predictions"][0]["probability"] > base["predictions"][0]["probability"]
