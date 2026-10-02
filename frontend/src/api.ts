@@ -8,7 +8,7 @@ export interface Symptom {
   severity: number;
 }
 
-export interface Prediction {
+export interface DiseaseInfo {
   id: string;
   name: Localized;
   description: Localized;
@@ -17,6 +17,9 @@ export interface Prediction {
   precautions: Localized[];
   diet: Localized[];
   lifestyle: Localized[];
+}
+
+export interface Prediction extends DiseaseInfo {
   probability: number;
   relative_score: number;
   contributions: { symptom_id: string; weight: number }[];
@@ -56,5 +59,6 @@ export const api = {
     }),
   predict: (symptoms: string[]) =>
     request<PredictResponse>("/api/predict", { method: "POST", body: JSON.stringify({ symptoms }) }),
+  disease: (id: string) => request<DiseaseInfo>(`/api/diseases/${id}`),
   model: () => request<ModelInfo>("/api/model"),
 };

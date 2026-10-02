@@ -4,11 +4,17 @@ const strings = {
   tagline: { th: "ตรวจเช็กอาการเบื้องต้นด้วย AI", en: "AI-assisted symptom checker" },
   navCheck: { th: "ตรวจอาการ", en: "Check symptoms" },
   navModel: { th: "เกี่ยวกับโมเดล", en: "About the model" },
-  heroTitle: { th: "วันนี้รู้สึกไม่สบายตรงไหน?", en: "How are you feeling today?" },
+  heroTitle: { th: "สุขภาพดี ดูแลอย่างมั่นใจ", en: "Healthy Life, Trusted Care" },
   heroBody: {
-    th: "เล่าอาการเป็นภาษาพูดได้เลย หรือค้นหาแล้วเลือกจากรายการ ระบบจะบอกโรคที่เป็นไปได้ พร้อมเหตุผลและคำแนะนำในการดูแลตัวเอง",
-    en: "Describe how you feel in your own words, or search and pick from the list. You'll get likely conditions, why the model thinks so, and self-care advice.",
+    th: "เล่าอาการเป็นภาษาพูดได้เลย Medora จะบอกโรคที่เป็นไปได้ พร้อมเหตุผล ระดับความเร่งด่วน และคำแนะนำในการดูแลตัวเอง",
+    en: "Describe how you feel in your own words. Medora shows likely conditions, why, how urgent they are, and how to look after yourself.",
   },
+  getStarted: { th: "เริ่มตรวจอาการ", en: "Get Started" },
+  learnMore: { th: "เกี่ยวกับโมเดล", en: "Learn More" },
+  commonTitle: { th: "โรคที่พบบ่อย", en: "Common Conditions" },
+  commonHint: { th: "กดที่การ์ดเพื่อดูรายละเอียด", en: "Tap a card to see details" },
+  close: { th: "ปิด", en: "Close" },
+  formTitle: { th: "ศูนย์ตรวจเช็กอาการ", en: "Health Care Center" },
   freeTextLabel: { th: "เล่าอาการของคุณ", en: "Describe your symptoms" },
   freeTextPlaceholder: {
     th: "เช่น ปวดหัว ตัวร้อน คลื่นไส้ มา 2 วัน",
@@ -33,7 +39,7 @@ const strings = {
     th: "เลือกอย่างน้อย 3 อาการจะได้ผลที่แม่นยำขึ้น",
     en: "Select at least 3 symptoms for a more reliable result",
   },
-  resultsTitle: { th: "โรคที่เป็นไปได้", en: "Possible conditions" },
+  resultsTitle: { th: "ผลการวิเคราะห์", en: "Model Results" },
   lowConfidence: {
     th: "ข้อมูลยังไม่พอให้ระบบมั่นใจ ลองเพิ่มอาการอื่นที่มี หรือปรึกษาแพทย์",
     en: "The model isn't confident with these symptoms. Add more symptoms or consult a doctor.",
@@ -96,6 +102,19 @@ const strings = {
       "Medora deliberately does not recommend medication; that should come from a doctor or pharmacist.",
     ],
   },
+  footerAbout: { th: "เกี่ยวกับ Medora", en: "About Medora" },
+  footerHowItWorks: { th: "โมเดลทำงานอย่างไร", en: "How the model works" },
+  footerLimitations: { th: "ข้อจำกัดของระบบ", en: "Limitations" },
+  footerEmergency: { th: "สายด่วนฉุกเฉิน", en: "Emergency hotlines" },
+  hotline1669: { th: "1669 การแพทย์ฉุกเฉิน", en: "1669 Medical emergency" },
+  hotline1422: { th: "1422 กรมควบคุมโรค", en: "1422 Disease control" },
+  hotline1323: { th: "1323 สายด่วนสุขภาพจิต", en: "1323 Mental health" },
+  footerNote: { th: "ข้อควรทราบ", en: "Important" },
+  footerNoteBody: {
+    th: "Medora เป็นเครื่องมือเพื่อการเรียนรู้ ไม่ใช่การวินิจฉัยทางการแพทย์ ควรปรึกษาแพทย์หรือเภสัชกรก่อนใช้ยาทุกครั้ง",
+    en: "Medora is an educational tool, not a medical diagnosis. Always consult a doctor or pharmacist before taking medication.",
+  },
+  footerBar: { th: "Website Final Project · Healthy Life, Trusted Care", en: "Website Final Project · Healthy Life, Trusted Care" },
 } as const;
 
 type Key = keyof typeof strings;

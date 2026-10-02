@@ -20,9 +20,9 @@ export default function ModelPage({ lang }: { lang: Lang }) {
   }, []);
 
   return (
-    <section className="space-y-6 pt-10">
+    <section className="space-y-6 pt-12">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">{t(lang, "modelTitle")}</h1>
+        <h1 className="font-serif text-4xl font-bold text-navy-900">{t(lang, "modelTitle")}</h1>
         <p className="mt-3 max-w-2xl text-slate-600">{t(lang, "modelIntro")}</p>
       </div>
 
@@ -39,15 +39,15 @@ export default function ModelPage({ lang }: { lang: Lang }) {
                 ["diseasesCount", info.dataset.diseases],
               ] as const
             ).map(([key, value]) => (
-              <div key={key} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div className="text-xs text-slate-500">{t(lang, key)}</div>
-                <div className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{value.toLocaleString()}</div>
+              <div key={key} className="rounded-[10px] bg-navy-900 p-4 text-white">
+                <div className="text-xs text-white/70">{t(lang, key)}</div>
+                <div className="mt-1 text-2xl font-bold tabular-nums">{value.toLocaleString()}</div>
               </div>
             ))}
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <h2 className="border-b border-slate-100 px-5 py-3 font-semibold">{t(lang, "comparison")}</h2>
+            <h2 className="bg-navy-900 px-5 py-3 font-semibold text-white">{t(lang, "comparison")}</h2>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[32rem] text-sm">
                 <thead className="bg-slate-50 text-left text-xs text-slate-500">
@@ -62,11 +62,11 @@ export default function ModelPage({ lang }: { lang: Lang }) {
                   {Object.entries(info.results).map(([name, r]) => {
                     const inUse = name === info.production_model;
                     return (
-                      <tr key={name} className={`border-t border-slate-100 ${inUse ? "bg-brand-50/60" : ""}`}>
+                      <tr key={name} className={`border-t border-slate-100 ${inUse ? "bg-sky-50" : ""}`}>
                         <td className="px-5 py-2.5 font-medium">
                           {MODEL_NAMES[name] ?? name}
                           {inUse && (
-                            <span className="ml-2 rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+                            <span className="ml-2 rounded-full bg-navy-900 px-2 py-0.5 text-[10px] font-semibold text-white">
                               {t(lang, "inUse")}
                             </span>
                           )}

@@ -1,15 +1,27 @@
 @import "tailwindcss";
 
+/* Colours and fonts carried over from the original Medora design (static/style.css). */
 @theme {
-  --font-sans: "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-500: #14b8a6;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-900: #134e4a;
+  --font-sans: "Poppins", "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Noto Serif", "Noto Serif Thai", ui-serif, Georgia, serif;
+  --color-navy-950: #061430;
+  --color-navy-900: #0a1f44;
+  --color-navy-800: #0a234e;
+  --color-navy-700: #10336e;
+  --color-sky-brand: #2f95d0;
+  --color-ink: #1c1917;
+  --color-ink-light: #57534e;
 }
 
 body {
-  @apply bg-slate-50 text-slate-800 antialiased;
+  @apply bg-white font-sans text-ink antialiased;
+}
+
+/* White underline under box titles, as in the original result boxes. */
+.box-title {
+  @apply relative inline-block font-semibold;
+}
+.box-title::after {
+  content: "";
+  @apply mt-1.5 block h-0.5 w-1/2 bg-current;
 }

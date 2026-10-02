@@ -4,6 +4,8 @@ import { t } from "./i18n";
 import SymptomInput from "./components/SymptomInput";
 import Results from "./components/Results";
 import ModelPage from "./components/ModelPage";
+import CommonConditions from "./components/CommonConditions";
+import Footer from "./components/Footer";
 
 type Page = "check" | "model";
 
@@ -25,6 +27,7 @@ export default function App() {
   const [result, setResult] = useState<PredictResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const formRef = useRef<HTMLElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,93 +59,113 @@ export default function App() {
   function reset() {
     setSelected([]);
     setResult(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function goTo(p: Page) {
+    setPage(p);
+    window.scrollTo({ top: 0 });
   }
 
   const byId = Object.fromEntries(symptoms.map((s) => [s.id, s]));
+  const navLink = (p: Page, label: string) => (
+    <button
+      onClick={() => goTo(p)}
+      className={`font-medium whitespace-nowrap transition ${page === p ? "text-white" : "text-white/70 hover:text-white"}`}
+    >
+      {label}
+    </button>
+  );
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <button onClick={() => setPage("check")} className="flex items-center gap-2 text-left">
-            <img src="/favicon.svg" alt="" className="h-8 w-8" />
-            <div>
-              <div className="text-lg font-bold leading-tight text-brand-900">Medora</div>
-              <div className="hidden text-xs text-slate-500 sm:block">{t(lang, "tagline")}</div>
-            </div>
+      <header
+        className={`bg-navy-900 bg-cover bg-center bg-no-repeat ${page === "check" ? "min-h-[75vh]" : ""}`}
+        style={page === "check" ? { backgroundImage: "url(/header-bg.jpg)" } : undefined}
+      >
+        <nav className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-5 md:py-8">
+          <button onClick={() => goTo("check")} aria-label="Medora" className="shrink-0">
+            <img src="/logo.png" alt="Medora" className="h-14 w-14 rounded-xl bg-white object-contain md:h-[72px] md:w-[72px]" />
           </button>
-          <nav className="flex items-center gap-1 text-sm">
-            {(["check", "model"] as const).map((p) => (
-              <button
-                key={p}
-                onClick={() => setPage(p)}
-                className={`rounded-lg px-3 py-1.5 font-medium transition ${
-                  page === p ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                {t(lang, p === "check" ? "navCheck" : "navModel")}
-              </button>
-            ))}
-            <div className="ml-2 flex rounded-lg border border-slate-200 p-0.5 text-xs font-semibold">
+          <div className="flex items-center gap-5 text-sm md:gap-12 md:text-base">
+            {navLink("check", t(lang, "navCheck"))}
+            {navLink("model", t(lang, "navModel"))}
+            <div className="flex overflow-hidden rounded border border-white/40 text-xs font-semibold">
               {(["th", "en"] as const).map((l) => (
                 <button
                   key={l}
                   onClick={() => setLang(l)}
                   aria-pressed={lang === l}
-                  className={`rounded-md px-2 py-1 ${lang === l ? "bg-brand-600 text-white" : "text-slate-500"}`}
+                  className={`px-2 py-1 ${lang === l ? "bg-white text-navy-900" : "text-white/80 hover:text-white"}`}
                 >
                   {l.toUpperCase()}
                 </button>
               ))}
             </div>
-          </nav>
-        </div>
+          </div>
+        </nav>
+
+        {page === "check" && (
+          <div className="mx-auto max-w-[1200px] px-4 pt-12 pb-20 text-center md:pt-16 md:text-left">
+            <h1 className="mx-auto max-w-[600px] font-serif text-5xl leading-tight font-semibold text-white md:mx-0 md:text-7xl">
+              {t(lang, "heroTitle")}
+            </h1>
+            <p className="mx-auto mt-8 max-w-[420px] leading-7 text-white md:mx-0">{t(lang, "heroBody")}</p>
+            <div className="mt-8 flex justify-center gap-4 md:justify-start">
+              <button
+                onClick={() => formRef.current?.scrollIntoView({ behavior: "smooth" })}
+                className="min-w-[150px] border-2 border-navy-900 bg-navy-900 px-6 py-3 font-medium text-white transition hover:border-white hover:bg-white hover:text-navy-900"
+              >
+                {t(lang, "getStarted")}
+              </button>
+              <button
+                onClick={() => goTo("model")}
+                className="min-w-[150px] border-2 border-white px-6 py-3 font-medium text-white transition hover:bg-white hover:text-navy-900"
+              >
+                {t(lang, "learnMore")}
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-16">
-        {page === "model" ? (
+      {page === "model" ? (
+        <main className="mx-auto max-w-[1200px] px-4 pb-20">
           <ModelPage lang={lang} />
-        ) : (
-          <>
-            <section className="pt-10 pb-6">
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">{t(lang, "heroTitle")}</h1>
-              <p className="mt-3 max-w-2xl text-slate-600">{t(lang, "heroBody")}</p>
-            </section>
+        </main>
+      ) : (
+        <main>
+          <CommonConditions lang={lang} />
 
-            <SymptomInput
-              lang={lang}
-              symptoms={symptoms}
-              selected={selected}
-              onChange={(ids) => {
-                setSelected(ids);
-                setResult(null);
-              }}
-              onAnalyse={analyse}
-              loading={loading}
-            />
+          <section ref={formRef} className="scroll-mt-4 px-4 py-16">
+            <h2 className="text-center font-serif text-3xl font-bold text-navy-900 md:text-4xl">{t(lang, "formTitle")}</h2>
+            <div className="mx-auto mt-8 max-w-[1100px] rounded-xl bg-navy-900 p-5 text-white md:p-12">
+              <SymptomInput
+                lang={lang}
+                symptoms={symptoms}
+                selected={selected}
+                onChange={(ids) => {
+                  setSelected(ids);
+                  setResult(null);
+                }}
+                onAnalyse={analyse}
+                loading={loading}
+              />
+              {error && (
+                <p role="alert" className="mt-4 rounded-lg bg-red-500/20 p-4 text-sm text-red-100 ring-1 ring-red-300/40">
+                  {t(lang, "error")}
+                </p>
+              )}
+            </div>
 
-            {error && (
-              <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-                {t(lang, "error")}
-              </p>
-            )}
-
-            <div ref={resultsRef} className="scroll-mt-20">
+            <div ref={resultsRef} className="mx-auto max-w-[1100px] scroll-mt-4">
               {result && <Results lang={lang} result={result} symptomsById={byId} onReset={reset} />}
             </div>
-          </>
-        )}
-      </main>
+          </section>
+        </main>
+      )}
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-6 text-xs leading-relaxed text-slate-500">
-          <strong className="text-slate-700">{t(lang, "disclaimerTitle")}:</strong>{" "}
-          {lang === "th"
-            ? "Medora เป็นเครื่องมือเพื่อการเรียนรู้ ไม่ใช่การวินิจฉัยทางการแพทย์ ควรปรึกษาแพทย์หรือเภสัชกรก่อนใช้ยาทุกครั้ง · ฉุกเฉินโทร 1669"
-            : "Medora is an educational tool, not a medical diagnosis. Always consult a doctor or pharmacist before taking medication. · Emergency (Thailand): 1669"}
-        </div>
-      </footer>
+      <Footer lang={lang} onNavigate={goTo} />
     </div>
   );
 }
