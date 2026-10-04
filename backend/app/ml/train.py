@@ -1,6 +1,6 @@
 """Train and evaluate the disease model.
 
-    python -m medora.train
+    python -m app.ml.train
 
 Compares a few classifiers with stratified 5-fold CV on the de-duplicated data, then fits
 logistic regression on all rows and writes models/model.joblib + models/metrics.json.
@@ -13,7 +13,6 @@ Two scores per model:
 
 import json
 from datetime import datetime, timezone
-from pathlib import Path
 
 import joblib
 import numpy as np
@@ -26,11 +25,9 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.naive_bayes import BernoulliNB
 from sklearn.svm import SVC
 
-from .knowledge import load_training_frame
+from ..core.config import METRICS_PATH, MODEL_DIR, MODEL_PATH
+from ..services.knowledge import load_training_frame
 
-MODEL_DIR = Path(__file__).resolve().parent.parent / "models"
-MODEL_PATH = MODEL_DIR / "model.joblib"
-METRICS_PATH = MODEL_DIR / "metrics.json"
 SEED = 42
 
 CANDIDATES = {

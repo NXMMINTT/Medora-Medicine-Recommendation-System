@@ -23,7 +23,7 @@ jobs:
           cache-dependency-path: backend/requirements*.txt
       - run: pip install -r requirements-dev.txt
       # Retrain so the pickled model matches the scikit-learn version installed here
-      - run: python -m medora.train
+      - run: python -m app.ml.train
       - run: pytest -q
         env:
           MEDORA_USE_CLAUDE: '0'

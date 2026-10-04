@@ -12,8 +12,8 @@ WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/ backend/
-RUN cd backend && python -m medora.train
+RUN cd backend && python -m app.ml.train
 COPY --from=frontend /app/frontend/dist frontend/dist
 ENV PORT=8000
 EXPOSE 8000
-CMD ["sh", "-c", "cd backend && uvicorn medora.api:app --host 0.0.0.0 --port ${PORT}"]
+CMD ["sh", "-c", "cd backend && uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]

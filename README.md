@@ -123,7 +123,7 @@ npm run build                     # FastAPI serves frontend/dist
 
 # Start
 cd ../backend
-uvicorn medora.api:app --reload   # http://127.0.0.1:8000  ·  API docs: /docs
+uvicorn app.main:app --reload   # http://127.0.0.1:8000  ·  API docs: /docs
 ```
 
 For frontend development with hot reload, run `npm run dev` in `frontend/` as well and open http://localhost:5173 (it proxies `/api` to port 8000).
@@ -141,7 +141,7 @@ cd frontend && PYTHON=<path to venv python> npx playwright test
 ### Retrain the model
 
 ```bash
-cd backend && python -m medora.train   # prints the comparison table, writes models/
+cd backend && python -m app.ml.train   # prints the comparison table, writes models/
 ```
 
 ---
@@ -168,14 +168,19 @@ Interactive docs at `/docs` (generated from the Pydantic schemas).
 backend/
   data/raw/            original Kaggle CSVs (untouched)
   data/curated/        Thai names, aliases, urgency, departments, advice translations
-  medora/
-    api.py             FastAPI app and routes
-    schemas.py         Pydantic request/response models
-    knowledge.py       normalises raw + curated data
-    train.py           model comparison and training
-    predictor.py       top-k, explanations, follow-up questions
-    symptom_parser.py  local matcher + optional Claude
-    safety.py          red flags and disclaimer
+  models/              trained model + evaluation metrics
+  app/
+    main.py            FastAPI app, router wiring, serves the built frontend
+    core/config.py     version, file paths, environment settings
+    routers/           meta, symptoms, diseases, predict endpoints
+    schemas/           Pydantic request/response models
+    services/
+      knowledge.py       normalises raw + curated data
+      predictor.py       top-k, explanations, follow-up questions
+      symptom_parser.py  local matcher + optional Claude
+      safety.py          red flags and disclaimer
+    utils/mappers.py   knowledge records → API responses
+    ml/train.py        model comparison and training
   tests/
 frontend/
   src/pages/           Home, Diseases, DiseaseDetail, History, Model, NotFound

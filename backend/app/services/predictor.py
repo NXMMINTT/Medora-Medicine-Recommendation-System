@@ -7,8 +7,9 @@ import joblib
 import numpy as np
 import sklearn
 
+from ..core.config import MODEL_PATH
+from ..ml.train import fit_production_model
 from .knowledge import load_knowledge, load_training_frame
-from .train import MODEL_PATH, fit_production_model
 
 # With 41 classes and few training rows, raw probabilities are spread thin (a textbook dengue case
 # scores ~12%), so confidence is judged by how clearly the top answer beats the runner-up.

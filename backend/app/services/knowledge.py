@@ -9,13 +9,10 @@ import json
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
-from pathlib import Path
 
 import pandas as pd
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-RAW_DIR = DATA_DIR / "raw"
-CURATED_DIR = DATA_DIR / "curated"
+from ..core.config import CURATED_DIR, RAW_DIR
 
 # Raw Training.csv column -> canonical symptom id.
 # "fluid_overload" exists twice in the raw data; the first copy is all zeros, the ".1" copy is the real one.

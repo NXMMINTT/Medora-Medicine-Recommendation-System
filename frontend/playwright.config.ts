@@ -22,7 +22,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: `${python} -m uvicorn medora.api:app --port ${PORT}`,
+    command: `${python} -m uvicorn app.main:app --port ${PORT}`,
     cwd: "../backend",
     env: { MEDORA_USE_CLAUDE: "0" },
     url: `http://127.0.0.1:${PORT}/api/health`,

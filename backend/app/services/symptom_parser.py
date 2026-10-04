@@ -9,15 +9,15 @@ If the Claude call fails for any reason we fall back to the local matcher.
 
 import json
 import logging
-import os
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 
-from .knowledge import Knowledge
+from ..core.config import CLAUDE_MODEL, USE_CLAUDE
+from .knowledge import Knowledge, load_knowledge
 
 log = logging.getLogger(__name__)
 
-CLAUDE_MODEL = os.getenv("MEDORA_CLAUDE_MODEL", "claude-opus-5-5")
 NEGATIONS = ("ไม่มี", "ไม่ได้", "ไม่", "no ", "not ", "without ")
 
 
@@ -104,7 +104,7 @@ class SymptomParser:
     def __init__(self, kb: Knowledge):
         self.local = LocalMatcher(kb)
         self.claude = None
-        if os.getenv("MEDORA_USE_CLAUDE", "1") != "0" and os.getenv("ANTHROPIC_API_KEY"):
+        if USE_CLAUDE:
             try:
                 self.claude = ClaudeMatcher(kb)
             except Exception:  # missing package or bad config: local matching still works
@@ -117,3 +117,8 @@ class SymptomParser:
             except Exception:
                 log.exception("Claude symptom parsing failed, falling back to local matcher")
         return ParseResult(self.local.parse(text), "local")
+
+
+@lru_cache(maxsize=1)
+def get_parser() -> SymptomParser:
+    return SymptomParser(load_knowledge())

@@ -1,9 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from medora.api import app
-from medora.knowledge import load_knowledge, load_training_frame
-from medora.symptom_parser import LocalMatcher
+from app.main import app
+from app.services.knowledge import load_knowledge, load_training_frame
+from app.services.symptom_parser import LocalMatcher
 
 client = TestClient(app)
 
@@ -137,7 +137,7 @@ def test_follow_up_is_deterministic_across_processes():
     import sys
 
     code = (
-        "from medora.predictor import load_predictor;"
+        "from app.services.predictor import load_predictor;"
         "p=load_predictor();"
         "print([q.symptom_id for q in p.follow_up(['headache','nausea'],[],"
         "['vertigo_bppv','paralysis_brain_hemorrhage','hypertension'])])"
