@@ -112,3 +112,20 @@ def test_disease_detail_has_typical_symptoms():
 
 def test_unknown_api_path_is_404_not_spa():
     assert client.get("/api/does-not-exist").status_code == 404
+
+
+# Keep in sync with EXAMPLES in frontend/src/pages/HomePage.tsx: each demo must land on its disease.
+DEMO_EXAMPLES = {
+    "dengue": ["high_fever", "pain_behind_the_eyes", "joint_pain", "red_spots_over_body", "nausea"],
+    "allergy": ["continuous_sneezing", "shivering", "chills", "watering_from_eyes"],
+    "migraine": ["headache", "blurred_and_distorted_vision", "acidity", "indigestion"],
+    "urinary_tract_infection": ["burning_micturition", "bladder_discomfort", "foul_smell_of_urine", "continuous_feel_of_urine"],
+    "gerd": ["stomach_pain", "acidity", "ulcers_on_tongue", "vomiting", "cough"],
+    "heart_attack": ["vomiting", "breathlessness", "sweating", "chest_pain"],
+}
+
+
+@pytest.mark.parametrize("disease,symptoms", DEMO_EXAMPLES.items())
+def test_demo_examples_predict_their_disease(disease, symptoms):
+    body = client.post("/api/predict", json={"symptoms": symptoms}).json()
+    assert body["predictions"][0]["id"] == disease

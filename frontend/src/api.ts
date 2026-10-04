@@ -8,15 +8,21 @@ export interface Symptom {
   severity: number;
 }
 
-export interface DiseaseInfo {
+export type Urgency = "emergency" | "urgent" | "routine";
+
+export interface DiseaseSummary {
   id: string;
   name: Localized;
-  description: Localized;
-  urgency: "emergency" | "urgent" | "routine";
+  urgency: Urgency;
   department: Localized;
+}
+
+export interface DiseaseInfo extends DiseaseSummary {
+  description: Localized;
   precautions: Localized[];
   diet: Localized[];
   lifestyle: Localized[];
+  typical_symptoms: { symptom_id: string; frequency: number }[];
 }
 
 export interface Prediction extends DiseaseInfo {
@@ -60,6 +66,10 @@ export const api = {
     }),
   predict: (symptoms: string[], denied: string[] = []) =>
     request<PredictResponse>("/api/predict", { method: "POST", body: JSON.stringify({ symptoms, denied }) }),
+  diseases: (params: { q?: string; urgency?: Urgency } = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]);
+    return request<DiseaseSummary[]>(`/api/diseases${qs.size ? `?${qs}` : ""}`);
+  },
   disease: (id: string) => request<DiseaseInfo>(`/api/diseases/${id}`),
   model: () => request<ModelInfo>("/api/model"),
 };

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { api, type Lang, type ModelInfo } from "../api";
+import { api, type ModelInfo } from "../api";
+import { useLang } from "../state";
+import PageHeader from "../components/PageHeader";
 import { t, tList } from "../i18n";
 
 const MODEL_NAMES: Record<string, string> = {
@@ -11,7 +13,8 @@ const MODEL_NAMES: Record<string, string> = {
 
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 
-export default function ModelPage({ lang }: { lang: Lang }) {
+export default function ModelPage() {
+  const { lang } = useLang();
   const [info, setInfo] = useState<ModelInfo | null>(null);
   const [error, setError] = useState(false);
 
@@ -20,12 +23,9 @@ export default function ModelPage({ lang }: { lang: Lang }) {
   }, []);
 
   return (
-    <section className="space-y-6 pt-12">
-      <div>
-        <p className="eyebrow">Medora AI</p>
-        <h1 className="mt-2 font-serif text-4xl font-bold text-navy-900">{t(lang, "modelTitle")}</h1>
-        <p className="mt-3 max-w-2xl text-ink-light">{t(lang, "modelIntro")}</p>
-      </div>
+    <>
+      <PageHeader title={t(lang, "modelTitle")} intro={t(lang, "modelIntro")} />
+      <section className="mx-auto max-w-6xl space-y-6 px-4 py-10">
 
       {error && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{t(lang, "error")}</p>}
 
@@ -94,6 +94,7 @@ export default function ModelPage({ lang }: { lang: Lang }) {
           </div>
         </>
       )}
-    </section>
+      </section>
+    </>
   );
 }

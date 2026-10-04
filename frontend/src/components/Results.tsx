@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { DiseaseInfo, Lang, Localized, PredictResponse, Prediction, Symptom } from "../api";
 import { t } from "../i18n";
 import Icon, { type IconName } from "./Icon";
+import { checkUrl } from "../state";
 
 interface Props {
   lang: Lang;
@@ -68,6 +69,17 @@ export function AdviceSection({ lang, icon, title, items }: { lang: Lang; icon: 
 
 export default function Results({ lang, result, symptomsById, selected, denied, updating, onAnswer, onReset }: Props) {
   const [active, setActive] = useState(0);
+  const [copied, setCopied] = useState(false);
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.origin + checkUrl(selected, denied));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard blocked: nothing useful to do */
+    }
+  }
   const top = result.predictions[0];
   const current = result.predictions[active];
   const showEmergency = top.urgency === "emergency" || result.red_flags.length > 0;
@@ -83,6 +95,13 @@ export default function Results({ lang, result, symptomsById, selected, denied, 
           <h2 className="mt-1 font-serif text-3xl font-bold text-navy-900">{t(lang, "resultsTitle")}</h2>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button
+            onClick={copyLink}
+            className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-navy-900 ring-1 ring-slate-300 transition hover:bg-sky-soft"
+          >
+            <Icon name={copied ? "check" : "link"} className="h-4 w-4" />
+            {t(lang, copied ? "copied" : "shareLink")}
+          </button>
           <button
             onClick={() => window.print()}
             className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-navy-900 ring-1 ring-slate-300 transition hover:bg-sky-soft"

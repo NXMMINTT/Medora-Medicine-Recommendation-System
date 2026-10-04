@@ -1,37 +1,37 @@
+import { Link } from "react-router-dom";
 import type { Lang } from "../api";
 import { t } from "../i18n";
 import Icon from "./Icon";
 
-export default function Footer({ lang, onNavigate }: { lang: Lang; onNavigate: (page: "check" | "model") => void }) {
+export default function Footer({ lang }: { lang: Lang }) {
   const linkClass = "text-sm text-white/65 transition hover:text-white text-left";
   return (
     <footer className="bg-navy-950 text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.4fr]">
         <div>
-          <button onClick={() => onNavigate("check")} className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-3">
             <img src="/logo.png" alt="" className="h-11 w-11 rounded-xl bg-white object-contain p-0.5" />
             <span className="font-serif text-xl font-bold">Medora</span>
-          </button>
+          </Link>
           <p className="mt-4 max-w-xs text-sm text-white/60">{t(lang, "tagline")}</p>
         </div>
         <div>
           <h4 className="mb-4 text-sm font-semibold tracking-wide">{t(lang, "footerAbout")}</h4>
           <ul className="grid gap-3">
-            <li>
-              <button onClick={() => onNavigate("check")} className={linkClass}>
-                {t(lang, "navCheck")}
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate("model")} className={linkClass}>
-                {t(lang, "footerHowItWorks")}
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate("model")} className={linkClass}>
-                {t(lang, "footerLimitations")}
-              </button>
-            </li>
+            {(
+              [
+                ["/", "navCheck"],
+                ["/diseases", "navDiseases"],
+                ["/history", "navHistory"],
+                ["/model", "footerHowItWorks"],
+              ] as const
+            ).map(([to, key]) => (
+              <li key={to}>
+                <Link to={to} className={linkClass}>
+                  {t(lang, key)}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
         <div>
