@@ -129,3 +129,24 @@ DEMO_EXAMPLES = {
 def test_demo_examples_predict_their_disease(disease, symptoms):
     body = client.post("/api/predict", json={"symptoms": symptoms}).json()
     assert body["predictions"][0]["id"] == disease
+
+
+def test_follow_up_is_deterministic_across_processes():
+    import os
+    import subprocess
+    import sys
+
+    code = (
+        "from medora.predictor import load_predictor;"
+        "p=load_predictor();"
+        "print([q.symptom_id for q in p.follow_up(['headache','nausea'],[],"
+        "['vertigo_bppv','paralysis_brain_hemorrhage','hypertension'])])"
+    )
+    outputs = {
+        subprocess.run(
+            [sys.executable, "-c", code], capture_output=True, text=True, check=True,
+            env={**os.environ, "PYTHONHASHSEED": str(seed)},
+        ).stdout
+        for seed in (1, 2, 3)
+    }
+    assert len(outputs) == 1, outputs

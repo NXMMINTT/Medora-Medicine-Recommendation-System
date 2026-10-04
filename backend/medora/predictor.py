@@ -7,7 +7,7 @@ import joblib
 import numpy as np
 import sklearn
 
-from .knowledge import load_training_frame
+from .knowledge import load_knowledge, load_training_frame
 from .train import MODEL_PATH, fit_production_model
 
 # With 41 classes and few training rows, raw probabilities are spread thin (a textbook dengue case
@@ -48,9 +48,9 @@ class Predictor:
         # Which symptoms ever appear with each disease in the training data. Follow-up questions
         # are only drawn from these, so we never ask about a symptom unrelated to a candidate.
         X, y = load_training_frame()
-        self.disease_symptoms = {
-            str(d): {s for s in X.columns if X.loc[y == d, s].any()} for d in self.model.classes_
-        }
+        present = X.groupby(y).max().astype(bool)
+        self.disease_symptoms = {str(d): set(present.columns[present.loc[d]]) for d in present.index}
+        self.severity = {sid: s.severity for sid, s in load_knowledge().symptoms.items()}
 
     def vectorize(self, symptom_ids: list[str]) -> np.ndarray:
         x = np.zeros(len(self.features))
@@ -90,14 +90,17 @@ class Predictor:
         questions: list[FollowUp] = []
         for disease in candidates:
             others = [r for r in rows if r != class_index[disease]]
-            best, best_score = None, 0.0
+            scored = []
             for sid in self.disease_symptoms[disease] - skip - {q.symptom_id for q in questions}:
                 i = self.index[sid]
                 own = self.model.coef_[class_index[disease], i]
                 rival = max((self.model.coef_[r, i] for r in others), default=0.0)
-                if own - rival > best_score:
-                    best, best_score = sid, own - rival
-            if best:
+                if own - rival > 0:
+                    scored.append((round(own - rival, 6), self.severity.get(sid, 0), sid))
+            if scored:
+                # Symptoms that always co-occur in the data tie exactly; break ties by clinical
+                # severity, then by id, so the same input always gets the same questions.
+                best = min(scored, key=lambda t: (-t[0], -t[1], t[2]))[2]
                 questions.append(FollowUp(best, disease))
             if len(questions) == limit:
                 break

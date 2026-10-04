@@ -5,6 +5,7 @@ Interactive API docs: /docs
 """
 
 import json
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -23,7 +24,17 @@ from .train import METRICS_PATH
 VERSION = "2.1.0"
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Warm the caches at startup so the first user doesn't wait for the model and data to load.
+    load_knowledge()
+    typical_symptoms()
+    load_predictor()
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Medora API",
     version=VERSION,
     description="Symptom checker API: Thai/English symptom parsing, top-3 disease prediction with explanations, "
