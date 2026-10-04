@@ -150,3 +150,9 @@ def test_follow_up_is_deterministic_across_processes():
         for seed in (1, 2, 3)
     }
     assert len(outputs) == 1, outputs
+
+
+def test_no_follow_up_once_result_is_clear():
+    body = client.post("/api/predict", json={"symptoms": DEMO_EXAMPLES["allergy"]}).json()
+    assert body["predictions"][0]["relative_score"] >= 0.8
+    assert body["follow_up"] == []

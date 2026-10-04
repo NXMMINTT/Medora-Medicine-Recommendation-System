@@ -22,6 +22,7 @@ from .symptom_parser import SymptomParser
 from .train import METRICS_PATH
 
 VERSION = "2.1.0"
+FOLLOW_UP_UNTIL = 0.8  # stop asking once the top result has this share of the top-3 score
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 @asynccontextmanager
@@ -127,8 +128,11 @@ def predict(req: schemas.PredictRequest):
 
     predictor = load_predictor()
     predictions = predictor.predict(req.symptoms, top_k=3)
-    follow_up = predictor.follow_up(req.symptoms, req.denied, [p.disease_id for p in predictions])
     top_total = sum(p.probability for p in predictions)
+    # Only ask follow-up questions while the answer is still open; once the top result clearly
+    # dominates, extra questions are noise.
+    settled = predictions[0].probability / top_total >= FOLLOW_UP_UNTIL
+    follow_up = [] if settled else predictor.follow_up(req.symptoms, req.denied, [p.disease_id for p in predictions])
     return schemas.PredictResponse(
         predictions=[
             schemas.PredictionOut(

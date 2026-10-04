@@ -1,84 +1,201 @@
-# Medora: ตรวจเช็กอาการเบื้องต้นด้วย AI
+# Medora: AI symptom checker (Thai / English)
 
-Medora รับอาการที่ผู้ใช้เล่า (ภาษาไทยหรืออังกฤษ) แล้วบอก **3 โรคที่เป็นไปได้มากที่สุด** พร้อม:
+[![CI](https://github.com/NXMMINTT/Medora-AI/actions/workflows/main_symptomsprediction.yml/badge.svg)](https://github.com/NXMMINTT/Medora-AI/actions/workflows/main_symptomsprediction.yml)
 
-- **เหตุผล**: อาการไหนทำให้โมเดลคิดว่าเป็นโรคนี้
-- **ระดับความเร่งด่วน** และ **แผนกที่ควรไปพบแพทย์**
-- **ข้อควรปฏิบัติ อาหาร และการใช้ชีวิต** เป็นภาษาไทยและอังกฤษ
-- **ระบบเตือนอาการฉุกเฉิน** เช่น เจ็บหน้าอก หรืออ่อนแรงครึ่งซีก แนะนำให้โทร 1669 ทันที ไม่ว่าโมเดลจะทายว่าเป็นโรคอะไร
+Medora takes symptoms described in everyday Thai or English, ranks the three most likely conditions, explains **why**, asks follow-up questions to narrow it down, and tells the user how urgent it is and which hospital department to visit.
 
-> ⚠️ Medora เป็นเครื่องมือเพื่อการเรียนรู้ ไม่ใช่การวินิจฉัยทางการแพทย์ และตั้งใจไม่แนะนำยา
+**Stack:** FastAPI · scikit-learn · React 19 + TypeScript · Tailwind CSS v4 · Playwright · GitHub Actions · Docker
 
-## สิ่งที่เปลี่ยนจากเวอร์ชันแรก
+![Medora home page](docs/screenshots/home.png)
 
-| | v1 | v2 |
+> ⚠️ Educational project, not a medical device. Medora never recommends medication.
+
+---
+
+## Features
+
+| | |
+|---|---|
+| **Free-text symptom input** | "ปวดหัว ตัวร้อน คลื่นไส้" → symptom chips. A local Thai/English matcher handles negation ("ไม่มีไข้"); optionally Claude for informal phrasing, with automatic fallback. |
+| **Top-3 prediction with explanations** | Per-symptom contribution bars show what drove each result. |
+| **Adaptive follow-up questions** | When the top results are close, Medora asks yes/no questions that best separate them, and re-ranks in place. |
+| **Red-flag safety layer** | Chest pain, one-sided weakness, etc. trigger an emergency banner with tap-to-call 1669, regardless of the model output. |
+| **Condition library** | All 41 conditions, searchable, filterable by urgency, each with its own URL and typical-symptom frequencies. |
+| **Check history** | Stored only in the browser (localStorage), reopen any past result. |
+| **Shareable results & doctor summary** | Copy a link to a result, or print a one-page summary to bring to an appointment. |
+| **Find a hospital** | Opens a Maps search for the suggested department (emergency room when urgent). |
+| **Bilingual UI** | Every symptom, condition and piece of advice in Thai and English. |
+
+| Results with explanation | Follow-up questions |
+|---|---|
+| ![Results](docs/screenshots/results.png) | ![Follow-up](docs/screenshots/follow-up.png) |
+| **Emergency warning** | **Condition library** |
+| ![Emergency](docs/screenshots/emergency.png) | ![Library](docs/screenshots/library.png) |
+| **Condition detail** | **History** |
+| ![Detail](docs/screenshots/disease-detail.png) | ![History](docs/screenshots/history.png) |
+
+<p align="center"><img src="docs/screenshots/mobile-results.png" width="300" alt="Mobile results"></p>
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser · React + TypeScript"]
+    UI["Pages<br/>/ · /diseases · /diseases/:id<br/>/history · /model"]
+    LS[("localStorage<br/>history, language")]
+    UI --- LS
+  end
+
+  subgraph Server["FastAPI"]
+    API["/api router<br/>Pydantic schemas → OpenAPI"]
+    Parser["symptom_parser<br/>local matcher / Claude"]
+    Pred["predictor<br/>top-k · explanations · follow-ups"]
+    Safety["safety<br/>red flags · disclaimer"]
+    KB["knowledge<br/>raw CSV + curated Thai data"]
+    API --> Parser & Pred & Safety
+    Pred --> KB
+    Parser --> KB
+  end
+
+  Model[("model.joblib<br/>logistic regression")]
+  Claude(["Claude API<br/>(optional)"])
+
+  UI -- "JSON /api/*" --> API
+  Pred --> Model
+  Parser -. "if ANTHROPIC_API_KEY" .-> Claude
+```
+
+The same FastAPI process serves the API and the built React app, so a single container deploys everything. Client-side routes (`/diseases/dengue`, …) fall back to `index.html`; unknown `/api/*` paths return a real 404.
+
+---
+
+## Engineering decisions worth mentioning
+
+**Found and fixed data leakage.** The original version reported 100% accuracy. The training CSV has 4,920 rows but only 304 are unique, so test rows were duplicates of training rows. Medora de-duplicates first and evaluates with stratified 5-fold CV plus a harder "partial symptoms" test that hides half of each case's symptoms, which is closer to how real users report them:
+
+| Model | All symptoms (top-1) | Half the symptoms (top-1) | Half the symptoms (top-3) |
+|---|---|---|---|
+| **Logistic Regression** (shipped) | 100% | **92.8%** | **99.0%** |
+| Random Forest | 100% | 87.2% | 97.7% |
+| Linear SVC (original) | 82.6% | 82.9% | 98.4% |
+| Bernoulli NB | 97.7% | 79.3% | 95.7% |
+
+Logistic regression also makes explanations exact: with binary inputs, each coefficient *is* the symptom's contribution.
+
+**Deterministic follow-up questions.** E2E tests caught questions changing between server restarts. Two symptoms that always co-occur had identical scores, and the winner depended on Python's randomised `set` order. Ties now break by clinical severity, then id, and a regression test runs the selection under different `PYTHONHASHSEED`s.
+
+**Privacy by design.** Shared result links keep symptoms in the URL **hash**, which browsers never send to the server, so health data stays out of server and proxy logs. History never leaves the browser. The Maps link carries only the department name.
+
+**Safety over accuracy theatre.** The source dataset's medication column was wrong for several diseases, so medication advice was removed entirely. Red flags are rule-based and independent of the model. The UI shows percentages relative to the top 3 and says so, because raw probabilities over 41 classes look misleadingly low.
+
+**Clean data boundary.** Raw Kaggle CSVs are never edited. Misspellings ("Peptic ulcer diseae", "spotting_ urination") are normalised in one place (`knowledge.py`), and all Thai content lives in reviewable JSON under `backend/data/curated/`.
+
+---
+
+## Testing
+
+| Layer | Tool | What it covers |
 |---|---|---|
-| ความแม่นยำที่รายงาน | 100% (ทดสอบด้วยแถวซ้ำ) | 92.8% top-1 / 99.0% top-3 เมื่อบอกอาการแค่ครึ่งเดียว (5-fold CV หลังลบแถวซ้ำ) |
-| โมเดล | SVC ทายโรคเดียว | Logistic Regression ทาย top 3 พร้อมเหตุผล |
-| ภาษา | อังกฤษ | ไทย + อังกฤษ |
-| การป้อนอาการ | เลือกจากรายการ | พิมพ์เป็นภาษาพูดได้ หรือค้นหาจากรายการ |
-| การแนะนำยา | มี (บางโรคข้อมูลผิด) | ไม่มี ให้คำแนะนำในการดูแลตัวเองและแผนกที่ควรไปแทน |
-| Stack | Flask + Jinja | FastAPI + React (Vite, TypeScript, Tailwind) |
+| Unit / API | pytest (25 tests) | data integrity, de-duplication, every endpoint, follow-up logic, red flags, demo examples, determinism |
+| End-to-end | Playwright (9 scenarios × desktop + Pixel 7) | demo flow, Thai free text, follow-up answers, emergency, library → detail → check, history, language switch, 404 |
+| Static | `tsc` | strict TypeScript across app and tests |
 
-ไฟล์ `Training.csv` มี 4,920 แถว แต่ไม่ซ้ำกันแค่ 304 แถว v1 เลยทดสอบกับข้อมูลที่โมเดลเคยเห็นแล้ว ตอนนี้ลบแถวซ้ำก่อนประเมิน และวัดผลอีกแบบด้วยการซ่อนอาการไปครึ่งหนึ่ง เพื่อให้ใกล้เคียงผู้ใช้จริงที่มักบอกอาการไม่ครบ ตัวเลขทั้งหมดดูได้ที่หน้า "เกี่ยวกับโมเดล" หรือ [backend/models/metrics.json](backend/models/metrics.json)
+CI (GitHub Actions) runs backend tests and the frontend build in parallel, then E2E against the real server, and deploys only from `main` after everything passes.
 
-## โครงสร้างโปรเจกต์
+---
 
-```
-backend/
-  data/raw/          CSV ต้นฉบับจาก Kaggle (ไม่แก้ไข)
-  data/curated/      ข้อมูลที่เขียนเอง: ชื่อไทย คำพ้อง ความเร่งด่วน แผนก คำแปลคำแนะนำ
-  medora/
-    knowledge.py     รวม raw + curated เป็นข้อมูลที่สะอาด (แก้ชื่อที่สะกดผิด/ซ้ำ)
-    train.py         เปรียบเทียบโมเดล + เทรน -> models/
-    predictor.py     ทาย top-k พร้อมคะแนนของแต่ละอาการ
-    symptom_parser.py  แปลงข้อความเป็นรายการอาการ (ตัวจับคู่ในเครื่อง หรือ Claude)
-    safety.py        อาการฉุกเฉิน + ข้อความ disclaimer
-    api.py           FastAPI
-  tests/
-frontend/            React + Vite + Tailwind
-notebooks/           notebook เดิมจาก v1 (เก็บไว้อ้างอิง)
-```
+## Run locally
 
-## รันบนเครื่อง
+Requirements: Python 3.11+, Node 20+.
 
 ```bash
 # Backend
 python -m venv .venv
-.venv/Scripts/activate          # macOS/Linux: source .venv/bin/activate
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -r backend/requirements-dev.txt
-cd backend
-python -m medora.train          # เทรนใหม่และพิมพ์ตารางเปรียบเทียบโมเดล
-pytest -q
-uvicorn medora.api:app --reload # http://127.0.0.1:8000/docs
 
-# Frontend (อีก terminal)
+# Frontend
 cd frontend
 npm install
-npm run dev                     # http://localhost:5173 (proxy /api ไปที่ :8000)
+npm run build                     # FastAPI serves frontend/dist
+
+# Start
+cd ../backend
+uvicorn medora.api:app --reload   # http://127.0.0.1:8000  ·  API docs: /docs
 ```
 
-ถ้ารัน `npm run build` แล้ว FastAPI จะเสิร์ฟหน้าเว็บที่ `/` ให้เอง ไม่ต้องรัน Vite แยก
+For frontend development with hot reload, run `npm run dev` in `frontend/` as well and open http://localhost:5173 (it proxies `/api` to port 8000).
 
-### ใช้ Claude ช่วยแปลงข้อความ (ไม่บังคับ)
+Optional: set `ANTHROPIC_API_KEY` (see [.env.example](.env.example)) to let Claude parse free-text symptoms.
 
-ตั้งค่า `ANTHROPIC_API_KEY` (ดู [.env.example](.env.example)) แล้ว `/api/parse` จะใช้ Claude แปลงข้อความภาษาพูดเป็นรายการอาการ ซึ่งเข้าใจสำนวนที่ไม่อยู่ในพจนานุกรมได้ดีกว่า ถ้าไม่ตั้งค่า หรือเรียก Claude ไม่สำเร็จ ระบบจะกลับไปใช้ตัวจับคู่ในเครื่องเอง
+### Tests
 
-## Deploy
+```bash
+cd backend && pytest -q
+cd frontend && npm run typecheck
+cd frontend && PYTHON=<path to venv python> npx playwright test
+```
 
-- **Azure App Service:** GitHub Actions ([workflow](.github/workflows/main_symptomsprediction.yml)) จะเทรนโมเดล รัน test และ build frontend ทุกครั้งที่ push แล้ว deploy เมื่อ push ขึ้น `main` โดยตั้ง startup command เป็น `sh startup.sh`
-- **Docker:** `docker build -t medora . && docker run -p 8000:8000 medora`
+### Retrain the model
+
+```bash
+cd backend && python -m medora.train   # prints the comparison table, writes models/
+```
+
+---
 
 ## API
 
-| Method | Path | ใช้ทำอะไร |
+Interactive docs at `/docs` (generated from the Pydantic schemas).
+
+| Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/symptoms` | รายการอาการทั้งหมด (ไทย/อังกฤษ/คำพ้อง) |
-| POST | `/api/parse` | `{"text": "ปวดหัว ตัวร้อน"}` -> รหัสอาการ |
-| POST | `/api/predict` | `{"symptoms": ["headache", "high_fever"]}` -> 3 โรค + เหตุผล + อาการฉุกเฉิน |
-| GET | `/api/diseases/{id}` | ข้อมูลของโรค |
-| GET | `/api/model` | ผลการประเมินโมเดล |
+| `GET` | `/api/health` | status, version, whether Claude parsing is enabled |
+| `GET` | `/api/symptoms` | 131 symptoms with Thai/English names, aliases, severity |
+| `POST` | `/api/parse` | free text → symptom ids |
+| `POST` | `/api/predict` | symptoms (+ denied) → top 3, explanations, follow-ups, red flags |
+| `GET` | `/api/diseases?q=&urgency=` | searchable condition list |
+| `GET` | `/api/diseases/{id}` | condition detail with typical symptoms |
+| `GET` | `/api/model` | evaluation metrics |
 
-## ข้อมูล
+---
 
-ชุดข้อมูลมาจากชุดข้อมูลสาธารณะ disease-symptom บน Kaggle เป็นข้อมูลสังเคราะห์ ไม่ใช่เวชระเบียนผู้ป่วยจริง คำแปลภาษาไทย ความเร่งด่วน และแผนกที่แนะนำ อยู่ใน `backend/data/curated/` ส่วนคำแนะนำด้านยาจากชุดข้อมูลเดิมถูกตัดออกโดยตั้งใจ
+## Project structure
+
+```
+backend/
+  data/raw/            original Kaggle CSVs (untouched)
+  data/curated/        Thai names, aliases, urgency, departments, advice translations
+  medora/
+    api.py             FastAPI app and routes
+    schemas.py         Pydantic request/response models
+    knowledge.py       normalises raw + curated data
+    train.py           model comparison and training
+    predictor.py       top-k, explanations, follow-up questions
+    symptom_parser.py  local matcher + optional Claude
+    safety.py          red flags and disclaimer
+  tests/
+frontend/
+  src/pages/           Home, Diseases, DiseaseDetail, History, Model, NotFound
+  src/components/      Layout, SymptomInput, Results, CommonConditions, …
+  e2e/                 Playwright tests
+docs/screenshots/      README images (npm run screenshots)
+Dockerfile             single image: build frontend, serve with FastAPI
+```
+
+## Deploy
+
+- **Docker:** `docker build -t medora . && docker run -p 8000:8000 medora`
+- **Azure App Service:** the CI workflow deploys `main` automatically (startup command `sh startup.sh`).
+
+## Limitations
+
+The dataset is synthetic (a public Kaggle disease–symptom set), not patient records, so real-world accuracy will be lower than the table above. It covers 41 conditions and misses several common in Thailand (influenza, COVID-19, leptospirosis, scrub typhus).
+
+---
+
+## สรุปภาษาไทย
+
+Medora คือเว็บตรวจเช็กอาการเบื้องต้น รองรับภาษาไทยและอังกฤษ ผู้ใช้พิมพ์อาการเป็นภาษาพูดได้ ระบบจะแสดง 3 โรคที่เป็นไปได้พร้อมเหตุผล ถามคำถามเพิ่มเมื่อผลยังไม่ชัด เตือนเมื่อพบอาการฉุกเฉิน แนะนำแผนกที่ควรไปพบแพทย์ และพิมพ์สรุปผลไปให้แพทย์ดูได้ เป็นโปรเจกต์เพื่อการเรียนรู้ ไม่ใช่การวินิจฉัยทางการแพทย์ และไม่แนะนำยา
