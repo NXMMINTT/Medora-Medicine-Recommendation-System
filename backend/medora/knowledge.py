@@ -178,6 +178,18 @@ def load_knowledge() -> Knowledge:
     return Knowledge(symptoms=symptoms, diseases=diseases, raw_disease_to_id=raw_to_id)
 
 
+@lru_cache(maxsize=1)
+def typical_symptoms(min_share: float = 0.3) -> dict[str, list[tuple[str, float]]]:
+    """For each disease, symptoms present in at least `min_share` of its training rows, most common first."""
+    X, y = load_training_frame()
+    out = {}
+    for disease, rows in X.groupby(y):
+        share = rows.mean()
+        share = share[share >= min_share].sort_values(ascending=False)
+        out[str(disease)] = [(sid, round(float(v), 2)) for sid, v in share.items()]
+    return out
+
+
 def load_training_frame() -> tuple[pd.DataFrame, pd.Series]:
     """Training.csv with canonical symptom columns and disease ids, exact duplicate rows removed.
 

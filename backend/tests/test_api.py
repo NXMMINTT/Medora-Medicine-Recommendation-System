@@ -87,3 +87,28 @@ def test_answering_follow_up_yes_sharpens_prediction():
     after = client.post("/api/predict", json={"symptoms": ["headache", "nausea", question["symptom_id"]]}).json()
     assert after["predictions"][0]["id"] == question["disease_id"]
     assert after["predictions"][0]["probability"] > base["predictions"][0]["probability"]
+
+
+def test_health_reports_version():
+    body = client.get("/api/health").json()
+    assert body["status"] == "ok" and body["version"]
+
+
+def test_list_diseases_supports_search_and_filter():
+    all_items = client.get("/api/diseases").json()
+    assert len(all_items) == 41
+    assert [d["id"] for d in client.get("/api/diseases", params={"q": "ไข้เลือด"}).json()] == ["dengue"]
+    emergencies = client.get("/api/diseases", params={"urgency": "emergency"}).json()
+    assert emergencies and all(d["urgency"] == "emergency" for d in emergencies)
+    assert client.get("/api/diseases", params={"urgency": "nope"}).status_code == 422
+
+
+def test_disease_detail_has_typical_symptoms():
+    body = client.get("/api/diseases/dengue").json()
+    ids = [s["symptom_id"] for s in body["typical_symptoms"]]
+    assert "high_fever" in ids
+    assert client.get("/api/diseases/not_real").status_code == 404
+
+
+def test_unknown_api_path_is_404_not_spa():
+    assert client.get("/api/does-not-exist").status_code == 404
