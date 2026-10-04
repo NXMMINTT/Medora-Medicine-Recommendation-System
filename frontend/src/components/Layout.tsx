@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { t } from "../i18n";
 import { useLang } from "../state";
@@ -16,6 +16,7 @@ export default function Layout() {
   const { lang, setLang } = useLang();
   const { pathname, hash } = useLocation();
   const isHome = pathname === "/";
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // New page: start at the top (the home page handles its own #hash scrolling).
   useEffect(() => {
@@ -63,16 +64,27 @@ export default function Layout() {
                   </button>
                 ))}
               </div>
+              <button
+                onClick={() => setMenuOpen((o) => !o)}
+                aria-label={t(lang, "navMenu")}
+                aria-expanded={menuOpen}
+                aria-controls="mobile-nav"
+                className="ml-2 rounded-full p-2 text-white transition hover:bg-white/10 md:hidden"
+              >
+                <Icon name={menuOpen ? "x" : "menu"} className="h-6 w-6" />
+              </button>
             </div>
           </div>
-          {/* Mobile: nav links on their own scrollable row */}
-          <div className="-mx-4 mt-3 flex gap-1 overflow-x-auto px-4 md:hidden">
-            {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} end className={navClass}>
-                {t(lang, n.key)}
-              </NavLink>
-            ))}
-          </div>
+          {/* Mobile: links in a collapsible menu behind the hamburger button */}
+          {menuOpen && (
+            <div id="mobile-nav" className="mt-3 flex flex-col gap-1 rounded-2xl bg-navy-950/90 p-2 ring-1 ring-white/10 md:hidden">
+              {NAV.map((n) => (
+                <NavLink key={n.to} to={n.to} end className={navClass} onClick={() => setMenuOpen(false)}>
+                  {t(lang, n.key)}
+                </NavLink>
+              ))}
+            </div>
+          )}
         </nav>
 
         {isHome && <Hero />}

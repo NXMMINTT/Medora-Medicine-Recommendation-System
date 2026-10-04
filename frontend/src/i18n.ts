@@ -140,6 +140,7 @@ const strings = {
   },
   navDiseases: { th: "คลังโรค", en: "Conditions" },
   navHistory: { th: "ประวัติ", en: "History" },
+  navMenu: { th: "เมนู", en: "Menu" },
   examplesTitle: { th: "ไม่รู้จะเริ่มยังไง? ลองตัวอย่าง", en: "Not sure where to start? Try an example" },
   seeAll: { th: "ดูทั้งหมด 41 โรค", en: "See all 41 conditions" },
   diseasesTitle: { th: "คลังข้อมูลโรค", en: "Condition library" },
